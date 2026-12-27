@@ -21,3 +21,10 @@ CMakeUserPresets.json
 # Example mod
 /ExampleMod.dll
 /ExampleMod.pdb
+
+# Local packaging and diagnostics
+/_temp
+
+# Python
+__pycache__/
+*.pyc

@@ -54,7 +54,11 @@ bool PreditorConfig::SetRawGamePath(const fs::path& gameRootPath, std::string* e
 void PreditorConfig::FillEnvPaths()
 {
     m_PreditorRoot = Application::Get()->GetProgramPath();
+#ifdef MOONCRASH
+    m_PreyFiles = m_PreditorRoot / "PreyFilesMooncrash";
+#else
     m_PreyFiles = m_PreditorRoot / "PreyFiles";
+#endif
 
     if (!fs::exists(m_PreyFiles / PREDITOR_FILES_EXTRACTED))
         throw std::runtime_error("File cache is invalid. Run ChairManager.");

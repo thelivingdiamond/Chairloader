@@ -39,6 +39,7 @@
                             <Attribute name="ParamId" type="ArkUniqueId" required="true" />
                             <Attribute name="ForceSet" type="boolString" required="true" />
                             <Attribute name="Value" type="string" />
+                            <Attribute name="IgnoreParam" type="boolString" />
                         </Attributes>
 
                         <Collection type="nodeDict" />

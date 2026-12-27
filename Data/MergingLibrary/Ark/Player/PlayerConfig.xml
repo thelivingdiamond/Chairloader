@@ -9,6 +9,7 @@
             <Attribute name="knockdownLoopDuration" type="float" required="true" />
             <Attribute name="maxNumDamageIndicators" type="int32" required="true" />
             <Attribute name="enemyHealthTimeout" type="float" required="true" />
+            <Attribute name="enemyHealthPerPip" type="float" />
             <Attribute name="coralSignalPackageId" type="ArkSignalPackageId" required="true" />
             <Attribute name="coralInteractionRate" type="float" required="true" />
             <Attribute name="lookAtFarRange" type="float" required="true" />
@@ -77,6 +78,7 @@
             <Node name="Audio">
                 <Attributes>
                     <Attribute name="genderSwitch" type="string" required="true" />
+                    <Attribute name="characterSwitch" type="string" />
                     <Attribute name="maleState" type="string" required="true" />
                     <Attribute name="femaleState" type="string" required="true" />
                     <Attribute name="combatIntensityRtpc" type="string" required="true" allowEmpty="true" />
@@ -157,6 +159,24 @@
                     <Attribute name="partialTyphonThreshold" type="int32" required="true" />
                     <Attribute name="fullTyphonThreshold" type="int32" required="true" />
                 </Attributes>
+                <Collection type="nodeDict" />
+                <ChildNodes>
+                    <Node name="hiddenAbilities">
+                        <Attributes />
+                        <Collection type="dict">
+                            <PrimaryKey>
+                                <ChildAttribute name="id" />
+                            </PrimaryKey>
+                        </Collection>
+                        <ChildNodes>
+                            <Node name="ability">
+                                <Attributes>
+                                    <Attribute name="id" type="ArkAbilityId" required="true" readOnly="true" />
+                                </Attributes>
+                            </Node>
+                        </ChildNodes>
+                    </Node>
+                </ChildNodes>
             </Node>
 
             <Node name="Fatigue">
@@ -186,6 +206,20 @@
                         </Attributes>
                     </Node>
                 </ChildNodes>
+            </Node>
+
+            <Node name="Disarm">
+                <Attributes>
+                    <Attribute name="m_disarmHeightAdjust" type="float" required="true" />
+                </Attributes>
+            </Node>
+
+            <Node name="Glooed">
+                <Attributes>
+                    <Attribute name="audioTrigger_glooBreakSFX" type="string" required="true" />
+                    <Attribute name="audioTrigger_glooHardenSFX" type="string" required="true" />
+                    <Attribute name="particleeffect_BreakGlooEffect" type="string" required="true" />
+                </Attributes>
             </Node>
 
             <Node name="Awareness">
@@ -277,6 +311,12 @@
                     <Attribute name="climbVerticalReachDistance" type="float" required="true" />
                     <Attribute name="climbVerticalNormalMaxAngle" type="float" required="true" />
                     <Attribute name="airControl" type="float" required="true" />
+                    <Attribute name="glooSlowMinimum" type="float" />
+                    <Attribute name="glooSlowMaximum" type="float" />
+                    <Attribute name="deathPose_IdleUnarmed" type="string" />
+                    <Attribute name="deathPose_IdleOneHand" type="string" />
+                    <Attribute name="deathPose_IdleTwoHands" type="string" />
+                    <Attribute name="deathPose_IdleCarry" type="string" />
                 </Attributes>
 
                 <Collection type="nodeDict" />
@@ -297,10 +337,15 @@
                             <Attribute name="turnTravelSpeed" type="float" required="true" />
                             <Attribute name="leanPitchLimit" type="float" required="true" />
                             <Attribute name="leanYawLimit" type="float" required="true" />
-                            <Attribute name="leanCancelSpeed" type="float" required="true" />
+                            <Attribute name="leanCancelSpeed" type="float" />
+                            <Attribute name="leanCancelDefaultSpeed" type="float" />
+                            <Attribute name="leanCancelStandSpeed" type="float" />
                             <Attribute name="rotationCatchUpAngleThreshold" type="float" required="true" />
                             <Attribute name="jumpWindow" type="float" required="true" />
                             <Attribute name="groundProbeDistance" type="float" required="true" />
+                            <Attribute name="deathPose_Run" type="string" />
+                            <Attribute name="deathPose_Crawl" type="string" />
+                            <Attribute name="deathPose_Sneak" type="string" />
                         </Attributes>
 
                         <Collection type="nodeDict" />
@@ -331,9 +376,17 @@
                         </ChildNodes>
                     </Node>
 
+                    <Node name="Slide">
+                        <Attributes>
+                            <Attribute name="deathPose_Slide" type="string" />
+                        </Attributes>
+                    </Node>
+
                     <Node name="Climb">
                         <Attributes>
                             <Attribute name="mediumToHighThreshold" type="float" required="true" />
+                            <Attribute name="deathPose_HighClimb" type="string" />
+                            <Attribute name="deathPose_LowClimb" type="string" />
                         </Attributes>
                     </Node>
 
@@ -341,6 +394,9 @@
                         <Attributes>
                             <Attribute name="minJumpHeight" type="float" required="true" />
                             <Attribute name="maxJumpDuration" type="float" required="true" />
+                            <Attribute name="addJumpHeightOnMaxSlope" type="float" />
+                            <Attribute name="addJumpHeightOnMaxSlopeLowG" type="float" />
+                            <Attribute name="deathPose_Jump" type="string" />
                         </Attributes>
                     </Node>
 
@@ -351,6 +407,7 @@
                             <Attribute name="traumaDmgSpeed" type="float" required="true" />
                             <Attribute name="package" type="ArkSignalPackageId" required="true" />
                             <Attribute name="bigBumpSpeed" type="float" required="true" />
+                            <Attribute name="deathPose_Fall" type="string" />
                         </Attributes>
                     </Node>
 
@@ -482,6 +539,7 @@
 
             <Node name="Weapon">
                 <Attributes>
+                    <Attribute name="stopAttackTimer" type="float" />
                     <Attribute name="weaponCameraSpeedMultiplierAcceleration" type="float" required="true" />
                     <Attribute name="aimAssistTargetRange" type="float" required="true" />
                     <Attribute name="gameLogReportWindow" type="float" required="true" />
@@ -494,9 +552,14 @@
                 <Attributes>
                     <Attribute name="fearNoiseAmplitude" type="float" required="true" />
                     <Attribute name="mimicGrabMashesRequired" type="float" required="true" />
+                    <Attribute name="poltergeistDisarmMashesRequired" type="float" />
+                    <Attribute name="playerGlooedMashesRequired" type="float" />
+                    <Attribute name="tentacleGrabMashesRequired" type="float" />
+                    <Attribute name="buttonMashCooldown" type="float" />
                     <Attribute name="sprintCancelForwardThreshold" type="float" required="true" />
                     <Attribute name="sprintCancelBackwardThreshold" type="float" required="true" />
                     <Attribute name="sprintCancelStrafeThreshold" type="float" required="true" />
+                    <Attribute name="doubleClickTime" type="float" />
                 </Attributes>
 
                 <Collection type="nodeDict" />
@@ -563,6 +626,24 @@
                         <Attributes>
                             <Attribute name="type" type="ArkGameNoiseTypeId" required="true" />
                             <Attribute name="loudness" type="ArkGameNoiseLoudnessId" required="true" />
+                        </Attributes>
+                    </Node>
+
+                    <Node name="DropExplosion">
+                        <Attributes>
+                            <Attribute name="signalPackage" type="ArkSignalPackageId" required="true" />
+                            <Attribute name="cameraShakeID" type="ArkCameraShakeId" required="true" />
+                            <Attribute name="particleFX" type="string" required="true" />
+                            <Attribute name="audioTrigger" type="string" required="true" />
+                            <Attribute name="audioTrigger_BeginDrop" type="string" required="true" />
+                            <Attribute name="audioTrigger_EndDrop" type="string" required="true" allowEmpty="true" />
+                        </Attributes>
+                    </Node>
+
+                    <Node name="Thruster">
+                        <Attributes>
+                            <Attribute name="recoveryTime" type="float" required="true" />
+                            <Attribute name="thrusterAudioTrigger" type="string" required="true" />
                         </Attributes>
                     </Node>
                 </ChildNodes>

@@ -87,6 +87,59 @@
                                             <Attribute name="ch:index" type="int32" required="true" readOnly="true" generated="true" />
                                         </Attributes>
                                     </Node>
+
+                                    <Node name="ArkDelayedResult">
+                                        <Attributes>
+                                            <Attribute name="Delay" type="float" required="true" />
+                                            <Attribute name="ch:index" type="int32" required="true" readOnly="true" generated="true" />
+                                        </Attributes>
+                                        <Collection type="nodeDict" />
+                                        <ChildNodes>
+                                            <Node name="Results">
+                                                <Attributes />
+                                                <Patches>
+                                                    <AddChildIndex name="ch:index" />
+                                                </Patches>
+                                                <Collection type="array">
+                                                    <ChildIndexAttribute name="ch:index" />
+                                                </Collection>
+                                                <ChildNodes>
+                                                    <Node name="ArkDisplayPromptTutorialCallbackResult">
+                                                        <Attributes>
+                                                            <Attribute name="PromptTutorial" type="ArkTutorialId" required="true" />
+                                                            <Attribute name="CardTutorial" type="ArkTutorialId" required="true" />
+                                                            <Attribute name="ch:index" type="int32" required="true" readOnly="true" generated="true" />
+                                                        </Attributes>
+                                                    </Node>
+                                                    <Node name="ArkDisplayTutorialResult">
+                                                        <Attributes>
+                                                            <Attribute name="Tutorial" type="ArkTutorialId" required="true" />
+                                                            <Attribute name="ch:index" type="int32" required="true" readOnly="true" generated="true" />
+                                                        </Attributes>
+                                                    </Node>
+                                                    <Node name="ArkEnableGameStateConditionResult">
+                                                        <Attributes>
+                                                            <Attribute name="GameStateCondition" type="ArkGameStateConditionId" required="true" />
+                                                            <Attribute name="Enable" type="boolString" required="true" />
+                                                            <Attribute name="ch:index" type="int32" required="true" readOnly="true" generated="true" />
+                                                        </Attributes>
+                                                    </Node>
+                                                    <Node name="ArkAutoSaveResult">
+                                                        <Attributes>
+                                                            <Attribute name="ch:index" type="int32" required="true" readOnly="true" generated="true" />
+                                                        </Attributes>
+                                                    </Node>
+                                                    <Node name="ArkLockTipResult">
+                                                        <Attributes>
+                                                            <Attribute name="TipLock" type="ArkTipId" required="true" />
+                                                            <Attribute name="Locked" type="boolString" required="true" />
+                                                            <Attribute name="ch:index" type="int32" required="true" readOnly="true" generated="true" />
+                                                        </Attributes>
+                                                    </Node>
+                                                </ChildNodes>
+                                            </Node>
+                                        </ChildNodes>
+                                    </Node>
                                 </ChildNodes>
                             </Node>
                         </ChildNodes>

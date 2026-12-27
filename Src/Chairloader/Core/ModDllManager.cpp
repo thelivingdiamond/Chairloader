@@ -54,7 +54,7 @@ void ModDllManager::LoadModules()
 	{
 		try
 		{
-			m_TempDirPath = fs::current_path() / "Mods/.temp";
+			m_TempDirPath = gChair->GetModsPath() / ".temp";
 			fs::create_directory(m_TempDirPath);
 
 			// Remove old DLLs from the temp dir

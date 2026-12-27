@@ -1,0 +1,14 @@
+<files>
+    <file path="Campaign\Whiplash\ChallengeModeReadyRoom\level.pak"
+          hash="cc8039b8a3df360f7e00b613dfddf6c4e65f583ce58126624b558b233baa16fa" type="level"/>
+    <file path="Campaign\Whiplash\Crater\level.pak"
+          hash="5b8d2691dfcf989784d2d589675ba6e6d100f6459e662d160d731c2450f9aa1d" type="level"/>
+    <file path="Campaign\Whiplash\CrewAnnex\level.pak"
+          hash="6ccf34cf85f5f0212644acca9ec6b6bc5bddc59cbdf0a270a0fcadb37107eeda" type="level"/>
+    <file path="Campaign\Whiplash\MoonWorks\level.pak"
+          hash="88db5a88e48d2a549114e1ea98f9d4980b9215e4bc89f53d4fcf8ddc8aebaaab" type="level"/>
+    <file path="Campaign\Whiplash\Satellite\level.pak"
+          hash="bfd6408123dd1f452d8c67da9d115c0da8fce8337eef2c1712efc9785971fd5f" type="level"/>
+    <file path="Campaign\Whiplash\TranstarLabs\level.pak"
+          hash="e34d4b93cbf4651614923b4b32ad0bb38d16d02d5d08f95918b3e0ffe6fe28f2" type="level"/>
+</files>

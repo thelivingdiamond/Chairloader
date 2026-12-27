@@ -32,6 +32,8 @@
                             <Attribute name="Date" type="string" allowEmpty="true" />
                             <Attribute name="KeyCode" type="ArkKeyCodeId" />
                             <Attribute name="Password" type="ArkCharacterId" />
+                            <Attribute name="PersistThroughSimReset" type="boolString" />
+                            <Attribute name="ResetWithCharacterChange" type="boolString" />
                         </Attributes>
 
                         <Collection type="nodeDict" />

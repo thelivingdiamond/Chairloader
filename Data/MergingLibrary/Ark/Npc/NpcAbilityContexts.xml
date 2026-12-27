@@ -35,6 +35,7 @@
                                 <ChildName />
                                 <ChildAttribute name="requiredTag" /> <!-- ArkNpcAbilityPrereq_TargetHasMetaTag -->
                                 <ChildAttribute name="abilityId" /> <!-- ArkNpcAbilityPrereq_GlobalAbilityCooldown -->
+                                <ChildAttribute name="contextId" /> <!-- ArkNpcAbilityPrereq_GlobalContextCooldown -->
                             </PrimaryKey>
                         </Collection>
 
@@ -202,6 +203,11 @@
                                     <Attribute name="bMustBeReachable" type="boolString" required="true" />
                                     <Attribute name="minNumberOfNpcs" type="int32" required="true" />
                                     <Attribute name="disqualifyingGameEffectId" type="int32" />
+                                    <Attribute name="maxNumberOfNpcsFromSpawners" type="int32" />
+                                    <Attribute name="spawnerCheckPlayerExclusionRadius" type="float" />
+                                    <Attribute name="spawnerCheckPlayerExclusionConeAngle" type="float" />
+                                    <Attribute name="spawnerCheckCooldown" type="float" />
+                                    <Attribute name="spawnerNpcArchetype" type="ArchetypeName" />
                                     <Attribute name="bNegate" type="boolString" />
                                 </Attributes>
                             </Node>
@@ -414,6 +420,69 @@
                                     <Attribute name="bulletSpawnAttachment" type="string" required="true" />
                                     <Attribute name="bNegate" type="boolString" />
                                 </Attributes>
+                            </Node>
+                            <NodeByType name="ArkNpcAbilityPrereq_CanEnterButtonMashSequence" type="ArkNpcAbilityPrereq_IsSomething" />
+                            <Node name="ArkNpcAbilityPrereq_EnoughTimeSinceCombatStarted">
+                                <Attributes>
+                                    <Attribute name="requiredTimeSinceCombatStarted" type="float" required="true" />
+                                    <Attribute name="bNegate" type="boolString" />
+                                </Attributes>
+                            </Node>
+                            <Node name="ArkNpcAbilityPrereq_HasNearbyMoonRocks">
+                                <Attributes>
+                                    <Attribute name="numRocksWithLoSRequired" type="int32" required="true" />
+                                </Attributes>
+                            </Node>
+                            <Node name="ArkNpcAbilityPrereq_HasOnlyTurretsWithWeaponType">
+                                <Attributes>
+                                    <Attribute name="turretWeaponExtensionName" type="string" required="true" />
+                                    <Attribute name="bNegate" type="boolString" />
+                                </Attributes>
+                            </Node>
+                            <Node name="ArkNpcAbilityPrereq_HasSolarFlarePosition">
+                                <Attributes>
+                                    <Attribute name="maxRandomDistFromTargetX" type="float" required="true" />
+                                    <Attribute name="maxRandomDistFromTargetY" type="float" required="true" />
+                                    <Attribute name="heightOffset" type="float" required="true" />
+                                    <Attribute name="firingStartAttachmentName" type="string" required="true" />
+                                </Attributes>
+                            </Node>
+                            <NodeByType name="ArkNpcAbilityPrereq_IsFrenzied" type="ArkNpcAbilityPrereq_IsSomething" />
+                            <NodeByType name="ArkNpcAbilityPrereq_IsInLowG" type="ArkNpcAbilityPrereq_IsSomething" />
+                            <Node name="ArkNpcAbilityPrereq_IsTargetArmed">
+                                <Attributes>
+                                    <Attribute name="minArmedTime" type="float" required="true" />
+                                </Attributes>
+                            </Node>
+                            <NodeByType name="ArkNpcAbilityPrereq_IsUnderground" type="ArkNpcAbilityPrereq_IsSomething" />
+                            <Node name="ArkNpcAbilityPrereq_LastAbilityPerformed">
+                                <Attributes>
+                                    <Attribute name="abilityId" type="int32" required="true" />
+                                </Attributes>
+                            </Node>
+                            <Node name="ArkNpcAbilityPrereq_GlobalAbilityGroupCooldown">
+                                <Attributes />
+                                <Collection type="nodeDict" />
+                                <ChildNodes>
+                                    <Node name="AbilityIds">
+                                        <Attributes />
+                                        <Patches>
+                                            <AddChildIndex name="ch:index" />
+                                        </Patches>
+                                        <Collection type="array">
+                                            <ChildIndexAttribute name="ch:index" />
+                                        </Collection>
+                                        <ChildNodes>
+                                            <Node name="Element">
+                                                <Attributes>
+                                                    <Attribute name="value" type="int32" required="true" />
+                                                    <Attribute name="ch:index" type="int32" required="true" readOnly="true" generated="true" />
+                                                </Attributes>
+                                            </Node>
+                                        </ChildNodes>
+                                    </Node>
+                                    <NodeByType name="CooldownInterval" type="ArkNpcAbilityPrereq_CooldownInterval" />
+                                </ChildNodes>
                             </Node>
                         </ChildNodes>
                     </Node>

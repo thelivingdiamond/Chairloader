@@ -484,6 +484,14 @@
                             </Attributes>
                         </Node>
 
+                        <Node name="ArkDoomclockLevelCondition">
+                            <Attributes>
+                                <Attribute name="Level" type="int32" required="true" />
+                                <Attribute name="ComparisonType" type="string" required="true" />
+                                <Attribute name="ch:index" type="int32" required="true" readOnly="true" generated="true" />
+                            </Attributes>
+                        </Node>
+
                         <!-- ArkConditionExecutedCondition -->
                         <Node name="ArkConditionExecutedCondition">
                             <Attributes>
@@ -601,6 +609,7 @@
                         <Attribute name="Hidden" type="boolString" />
                         <Attribute name="NoDefaultButton" type="boolString" />
                         <Attribute name="Description" type="string" />
+                        <Attribute name="InSatellite" type="boolString" />
                         <Attribute name="ch:index" type="int32" required="true" readOnly="true" generated="true" />
                     </Attributes>
 
@@ -626,6 +635,7 @@
                                         <Attribute name="Label" type="string" required="true" />
                                         <Attribute name="Enabled" type="boolString" required="true" />
                                         <Attribute name="Hidden" type="boolString" />
+                                        <Attribute name="InSatellite" type="boolString" />
                                         <Attribute name="ch:index" type="int32" required="true" readOnly="true" generated="true" />
                                     </Attributes>
                                 </Node>
@@ -665,6 +675,7 @@
                         <Attribute name="Description" type="string" required="true" />
                         <Attribute name="Abstract" type="boolString" required="true" />
                         <Attribute name="FaceFX" type="boolString" required="true" />
+                        <Attribute name="Audio" type="string" />
                         <Attribute name="Sex" type="string" />
                         <Attribute name="Effect" type="string" />
                     </Attributes>
@@ -725,7 +736,7 @@
                 <Node name="ContextIds">
                     <Attributes />
 
-                    <Collection type="dict">
+                    <Collection type="dict" allowDuplicates="true">
                         <PrimaryKey>
                             <ChildAttribute name="value" />
                         </PrimaryKey>
@@ -859,7 +870,7 @@
         <NodeType name="ArkPsiPowerPropertiesCommon">
             <Attributes>
                 <Attribute name="DisplayName" type="string" required="true" />
-                <Attribute name="PsiCost" type="int32" required="true" />
+                <Attribute name="PsiCost" type="float" required="true" />
                 <Attribute name="Description" type="string" />
                 <Attribute name="PickerLabel" type="string" required="true" />
                 <Attribute name="InterruptsMimicGrabSequence" type="boolString" />
@@ -1422,6 +1433,12 @@
                 <NodeByType name="Rolling" type="FXEffect" />
                 <NodeByType name="Sliding" type="FXEffect" />
                 <NodeByType name="RandEffect" type="FXEffect" />
+                <Node name="SeismicEvent">
+                    <Attributes>
+                        <Attribute name="magnitude" type="float" required="true" />
+                        <Attribute name="ch:index" type="int32" required="true" readOnly="true" generated="true" />
+                    </Attributes>
+                </Node>
 
                 <Node name="Audio">
                     <Attributes>

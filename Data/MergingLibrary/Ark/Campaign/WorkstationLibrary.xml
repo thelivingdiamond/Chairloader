@@ -24,10 +24,11 @@
                             <Attribute name="ID" type="ArkWorkstationIdDef" required="true" readOnly="true" />
                             <Attribute name="Name" type="string" required="true" />
                             <Attribute name="Location" type="ArkLocationId" />
-                            <Attribute name="User" type="ArkCharacterId" required="true" />
+                            <Attribute name="User" type="ArkCharacterId" />
                             <Attribute name="UseEmployeeMode" type="boolString" />
                             <Attribute name="WorkstationTitle" type="string" />
                             <Attribute name="UtilitiesTitle" type="string" />
+                            <Attribute name="InSatellite" type="boolString" />
                         </Attributes>
 
                         <Collection type="nodeDict" />

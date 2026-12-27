@@ -13,6 +13,7 @@
             <Node name="Faction">
                 <Attributes>
                     <Attribute name="ExecuteAudioTrigger" type="string" required="true" allowEmpty="true" />
+                    <Attribute name="HostileOnly" type="boolString" />
                 </Attributes>
             </Node>
 

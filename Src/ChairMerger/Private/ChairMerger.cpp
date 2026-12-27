@@ -68,7 +68,10 @@ ChairMerger::ChairMerger(
     const fs::path& preyFiles,
     const fs::path& outputRoot,
     const fs::path& gamePath,
-    ILogger* pLogger)
+    ILogger* pLogger,
+    const fs::path& contentRoot,
+    const char* patchChecksumsFile,
+    bool mooncrash)
 {
     m_pLog = pLogger;
 
@@ -95,10 +98,12 @@ ChairMerger::ChairMerger(
     if (!fs::exists(gamePath))
         throw std::invalid_argument("gamePath doesn't exists");
 
+    fs::path assetRoot = contentRoot.empty() ? gamePath : contentRoot;
+    m_PatchChecksumsFile = patchChecksumsFile ? patchChecksumsFile : "patchChecksums.xml";
     m_ModPath = gamePath / "Mods";
-    m_LevelFilesPath = gamePath / "GameSDK" / "Levels";
-    m_LocalizationFilesPath = gamePath / "Localization";
-    m_PrecacheFilesPath = gamePath / "GameSDK" / "Precache";
+    m_LevelFilesPath = assetRoot / "GameSDK" / "Levels";
+    m_LocalizationFilesPath = assetRoot / "Localization";
+    m_PrecacheFilesPath = assetRoot / "GameSDK" / "Precache";
 
     if (!fs::exists(m_PrecacheFilesPath))
     {
@@ -137,6 +142,15 @@ ChairMerger::ChairMerger(
     else
     {
         throw std::runtime_error("Merging library missing");
+    }
+
+    if (mooncrash)
+    {
+        fs::path moonLibDir = m_MergerFilesPath / "MergingLibraryMooncrash";
+        if (!fs::exists(moonLibDir))
+            throw std::runtime_error("Mooncrash merging library missing");
+        m_pLog->Log(severityLevel::info, "Using Mooncrash merging library overrides");
+        m_pMergingLibrary->OverrideFromDir(moonLibDir);
     }
 }
 
@@ -800,7 +814,7 @@ void ChairMerger::LoadPatchFileChecksums()
     m_LocalizationFileChecksums.clear();
     pugi::xml_document doc;
 
-    auto result = doc.load_file((m_MergerFilesPath / "patchChecksums.xml").c_str());
+    auto result = doc.load_file((m_MergerFilesPath / m_PatchChecksumsFile).c_str());
     if (!result)
     {
         m_pLog->OverlayLog(severityLevel::error, "ChairMerger: Could not load patch checksums file");

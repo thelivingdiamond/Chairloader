@@ -50,7 +50,7 @@ GamePathDialog::Result GamePathDialog::ShowContents()
 {
     Result result = Result::None;
     //ImGui::Text(R"(Select path to the game. This is where "GameSDK" and "Engine" are.)");
-    ImGui::Text(R"(Select path to Prey.exe.)");
+    ImGui::Text(R"(Select the Prey game folder.)");
     ImGui::PushItemWidth(500);
     if (ImGui::InputText("##path", m_PathInput, sizeof(m_PathInput), 0))
         ValidatePath();
@@ -60,8 +60,8 @@ GamePathDialog::Result GamePathDialog::ShowContents()
     if (ImGui::Button("Browse..."))
     {
         WinShell::DialogOptions opts;
-        opts.title = "Choose the Prey Executable...";
-        opts.fileTypes.push_back({ "Prey executable (Prey.exe)", "Prey.exe" });
+        opts.title = "Choose the Prey game folder...";
+        opts.flags |= WinShell::FL_PICK_FOLDERS;
         WinShell::ImShowFileOpenDialog("GamePathDialog", opts);
     }
 
@@ -93,9 +93,8 @@ GamePathDialog::Result GamePathDialog::ShowContents()
 
 void GamePathDialog::SetGamePath(const fs::path& path)
 {
-    fs::path exePath = !path.empty() ? path / ChairManager::Get().GetGamePathUtil().GetGameExePath() : path;
-    exePath = exePath.lexically_normal();
-    std::string pathStr = exePath.u8string();
+    fs::path gamePath = path.lexically_normal();
+    std::string pathStr = gamePath.u8string();
     snprintf(m_PathInput, sizeof(m_PathInput), "%s", pathStr.c_str());
     ValidatePath();
 }
@@ -113,8 +112,9 @@ void GamePathDialog::ValidatePath()
     if (ChairManager::Get().GetGamePathUtil().ValidateGamePath(exePath))
     {
         // Allow the input of game path instead of exe path
-        m_IsValid = true;
-        m_Path = exePath;
+        m_Path = GamePath::ResolveGameRoot(exePath);
+        GamePath probe;
+        m_IsValid = probe.TrySetGamePath(m_Path, &m_ValidationError);
         return;
     }
 

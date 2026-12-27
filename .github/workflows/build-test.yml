@@ -59,6 +59,15 @@ jobs:
       env:
         VCPKG_FORCE_SYSTEM_BINARIES: 1
 
+    - name: Configure and build Mooncrash preset
+      uses: lukka/run-cmake@v10
+      with:
+        configurePreset: 'ninja-vcpkg-mooncrash'
+        buildPreset: 'ninja-vcpkg-mooncrash'
+        buildPresetAdditionalArgs: "[`--config`, `${{matrix.buildType}}`]"
+      env:
+        VCPKG_FORCE_SYSTEM_BINARIES: 1
+
     - name: Disk Usage - Post-build
       if: always()
       run: |
@@ -71,6 +80,10 @@ jobs:
         del /s /q *.obj
         del /s /q *.pch
         del /s /q *.ilk
+        cd ../ninja-vcpkg-mooncrash
+        del /s /q *.obj
+        del /s /q *.pch
+        del /s /q *.ilk
 
     - name: Disk Usage - Post-clean
       if: always()
@@ -80,7 +93,7 @@ jobs:
     - name: Archive dist files
       id: createDist
       run: |
-        python ./Scripts/make_package.py --repo-path=. --build-path=_build/ninja-vcpkg --build-config ${{matrix.buildType}} --output-dir-path=_temp --temp-path=_temp
+        python ./Scripts/make_package.py --repo-path=. --build-path=_build/ninja-vcpkg --mooncrash-build-path=_build/ninja-vcpkg-mooncrash --build-config ${{matrix.buildType}} --output-dir-path=_temp --temp-path=_temp
 
     - name: Disk Usage - Post-archive
       if: always()

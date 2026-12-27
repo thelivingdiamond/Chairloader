@@ -33,6 +33,8 @@
                             <Attribute name="Location" type="ArkLocationId" />
                             <Attribute name="Notes" type="string" allowEmpty="true" />
                             <Attribute name="Password" type="string" allowEmpty="true" />
+                            <Attribute name="ResetPasswordPerCharacter" type="boolString" />
+                            <Attribute name="IgnoreTracking" type="boolString" />
                             <Attribute name="Portrait" type="string" />
                             <Attribute name="RosterLocation" type="ArkLocationId" allowEmpty="true" />
                             <Attribute name="VitalSigns" type="string" />

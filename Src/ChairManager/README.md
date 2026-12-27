@@ -7,7 +7,7 @@
 - Install legacy mods from .pak
 - Enable and disable mods from loading through Chairloader
 - Easy Chairloader install and uninstall wizards
-- Automatic DLL patching to add Chairloader support
+- Automatic DLL patching to add Chairloader support for Prey and Mooncrash
 - Asset management and patching
 - **Merging XML based asset files**
   - Base asset files *and* level files are supported

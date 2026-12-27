@@ -33,7 +33,7 @@
                     <Node name="signal">
                         <Attributes>
                             <Attribute name="signalID" type="ArkSignalId" required="true" readOnly="true" />
-                            <Attribute name="value" type="float" allowEmpty="true" />
+                            <Attribute name="value" type="string" allowEmpty="true" />
                         </Attributes>
                     </Node>
                 </ChildNodes>

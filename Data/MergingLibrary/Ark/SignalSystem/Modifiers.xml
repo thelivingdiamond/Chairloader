@@ -71,6 +71,7 @@
                                         <Attributes>
                                             <Attribute name="signalID" type="ArkSignalId" required="true" readOnly="true" />
                                             <Attribute name="scale" type="float" required="true" />
+                                            <Attribute name="additive" type="boolString" />
                                         </Attributes>
                                     </Node>
                                 </ChildNodes>

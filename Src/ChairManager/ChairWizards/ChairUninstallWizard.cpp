@@ -89,12 +89,13 @@ void ChairUninstallWizard::ShowConfirmPage() {
 void ChairUninstallWizard::ShowFinishPage() {
     ImGui::TextWrapped("Chairloader has been successfully uninstalled.");
     ImGui::NewLine();
+    bool hasMooncrash = ChairManager::Get().GetGamePathUtil().HasMooncrash();
     if(m_patched){
         // Green Text
-        ImGui::TextColored(ImVec4(0.2f, 1.0f, 0.2f, 1.0f), "DLL Restored: " );
+        ImGui::TextColored(ImVec4(0.2f, 1.0f, 0.2f, 1.0f), hasMooncrash ? "DLLs Restored: " : "DLL Restored: " );
     } else {
         // Yellow Text
-        ImGui::TextColored(ImVec4(1.0f, 1.0f, 0.2f, 1.0f), "DLL Not Restored: " );
+        ImGui::TextColored(ImVec4(1.0f, 1.0f, 0.2f, 1.0f), hasMooncrash ? "DLLs Not Restored: " : "DLL Not Restored: " );
     }
     ImGui::TextWrapped("%s", m_patchMessage.c_str());
     ImGui::NewLine();
@@ -111,6 +112,14 @@ void ChairUninstallWizard::StartUninstall() {
             remove(dstBinPath / requiredFile);
         }
 
+        if (ChairManager::Get().GetGamePathUtil().HasMooncrash()) {
+            fs::path moonBinPath = ChairManager::Get().GetGamePath() / ChairManager::Get().GetGamePathUtil().GetMooncrashBinDir();
+            for (auto& requiredFile : ChairManager::Get().GetGamePathUtil().GetMooncrashChairloaderBinaries())
+                remove(moonBinPath / requiredFile);
+            fs::remove(ChairManager::Get().GetGamePathUtil().GetContentRoot(GamePath::GameFlavor::Mooncrash) / "GameSDK" / "Precache" / "patch_chairloader.pak");
+            ChairManager::Get().GetGamePathUtil().RemoveMooncrashAssetLinks();
+        }
+
         // Remove patch file
         fs::remove(ChairManager::Get().GetGamePath() / ChairManager::Get().GetGamePathUtil().GetChairloaderPatchPath());
 
@@ -124,13 +133,33 @@ void ChairUninstallWizard::StartUninstall() {
         //Restore Patch
         fs::path dllPath = ChairManager::Get().GetGamePath() / ChairManager::Get().GetGamePathUtil().GetGameDllPath();
         fs::path backupFilePath = ChairManager::Get().GetGamePath() / ChairManager::Get().GetGamePathUtil().GetGameDllBackupPath();
+        bool preyRestored = false;
         if (fs::exists(backupFilePath)) {
             fs::copy_file(backupFilePath, dllPath, fs::copy_options::overwrite_existing);
+            preyRestored = true;
+        }
+
+        bool moonRestored = false;
+        if (ChairManager::Get().GetGamePathUtil().HasMooncrash()) {
+            fs::path moonDllPath = ChairManager::Get().GetGamePath() / ChairManager::Get().GetGamePathUtil().GetMooncrashDllPath();
+            fs::path moonBackupPath = ChairManager::Get().GetGamePath() / ChairManager::Get().GetGamePathUtil().GetMooncrashDllBackupPath();
+            if (fs::exists(moonBackupPath)) {
+                fs::copy_file(moonBackupPath, moonDllPath, fs::copy_options::overwrite_existing);
+                moonRestored = true;
+            }
+        }
+
+        bool hasMooncrash = ChairManager::Get().GetGamePathUtil().HasMooncrash();
+        if (preyRestored || moonRestored) {
             m_patched = true;
-            m_patchMessage = "The Game DLL was successfully restored. This means that if you are on Steam/GOG the integration is now working again.";
+            m_patchMessage = hasMooncrash
+                ? "The game DLLs were successfully restored. This means that if you are on Steam/GOG the integration is now working again."
+                : "The Game DLL was successfully restored. This means that if you are on Steam/GOG the integration is now working again.";
         } else {
             m_patched = false;
-            m_patchMessage = "The Game DLL was not restored. If you are on the Epic Games version then this is normal. If you are on Steam/GOG then you will need to verify file integrity to restore the proper DLL";
+            m_patchMessage = hasMooncrash
+                ? "The game DLLs were not restored. If you are on the Epic Games version then this is normal. If you are on Steam/GOG then you will need to verify file integrity to restore the proper DLL"
+                : "The Game DLL was not restored. If you are on the Epic Games version then this is normal. If you are on Steam/GOG then you will need to verify file integrity to restore the proper DLL";
         }
 
     } catch (const std::exception& e) {

@@ -5,6 +5,7 @@
 //! List of suffixes that point to Whiplash DLLs.
 constexpr const wchar_t* WHIPLASH_PATHS[] = {
     L"Whiplash\\Binaries\\Danielle\\x64\\Release\\PreyDll.dll",
+    L"Whiplash\\Binaries\\Danielle\\x64-GOG\\Release\\PreyDll.dll",
     L"Whiplash\\Binaries\\Danielle\\x64-Epic\\Release\\PreyDll.dll",
     L"Whiplash\\Binaries\\Danielle\\Gaming.Desktop.x64\\Release\\PreyDll.dll",
 };

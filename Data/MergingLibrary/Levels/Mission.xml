@@ -43,9 +43,9 @@
                     
                     <Node name="Fog">
                         <Attributes>
-                            <Attribute name="ViewDistance" type="float" required="true" />
-                            <Attribute name="ViewDistanceLowSpec" type="int32" required="true" />
-                            <Attribute name="LDRGlobalDensMult" type="float" required="true" />
+                            <Attribute name="ViewDistance" type="float" />
+                            <Attribute name="ViewDistanceLowSpec" type="int32" />
+                            <Attribute name="LDRGlobalDensMult" type="float" />
                         </Attributes>
                     </Node>
                     
@@ -115,8 +115,10 @@
                             <Attribute name="UseEarthSkyBox" type="boolInt" required="true" />
                             <Attribute name="Material" type="string" required="true" />
                             <Attribute name="MaterialLowSpec" type="string" required="true" />
-                            <Attribute name="Angle" type="float" required="true" />
-                            <Attribute name="Stretching" type="float" required="true" />
+                            <Attribute name="Angle" type="float" />
+                            <Attribute name="Stretching" type="float" />
+                            <Attribute name="OverrideSpaceTime" type="float" />
+                            <Attribute name="OverrideEarthScale" type="float" />
                         </Attributes>
                     </Node>
                     
@@ -132,10 +134,10 @@
                     <Node name="OceanAnimation">
                         <Attributes>
                             <Attribute name="WindDirection" type="float" required="true" />
-                            <Attribute name="WindSpeed" type="float" required="true" />
-                            <Attribute name="WavesSpeed" type="float" required="true" />
-                            <Attribute name="WavesAmount" type="float" required="true" />
-                            <Attribute name="WavesSize" type="float" required="true" />
+                            <Attribute name="WindSpeed" type="float" />
+                            <Attribute name="WavesSpeed" type="float" />
+                            <Attribute name="WavesAmount" type="float" />
+                            <Attribute name="WavesSize" type="float" />
                         </Attributes>
                     </Node>
                     
@@ -174,7 +176,7 @@
                             <Attribute name="ConeMaxLength" type="float" required="true" />
                             <Attribute name="UpdateLighting" type="boolInt" required="true" />
                             <Attribute name="UpdateGeometry" type="boolInt" required="true" />
-                            <Attribute name="MinNodeSize" type="int32" required="true" />
+                            <Attribute name="MinNodeSize" type="float" required="true" />
                             <Attribute name="SkipNonGILights" type="boolInt" required="true" />
                             <Attribute name="LowSpecMode" type="boolInt" required="true" />
                             <Attribute name="HalfresKernel" type="boolInt" required="true" />
@@ -695,10 +697,10 @@
                         <Attributes>
                             <Attribute name="encounterProfileName" type="string" required="true" readOnly="true" />
                             <Attribute name="encounterProfileInitPopTarget" type="int32" required="true" />
-                            <Attribute name="encounterProfileRepopTarget" type="int32" required="true" />
-                            <Attribute name="encounterProfileRepopThresh" type="int32" required="true" />
-                            <Attribute name="encounterProfileRepopStrategy" type="int32" required="true" />
-                            <Attribute name="encounterProfileTimeBeforeRepop" type="int32" required="true" />
+                            <Attribute name="encounterProfileRepopTarget" type="int32" />
+                            <Attribute name="encounterProfileRepopThresh" type="int32" />
+                            <Attribute name="encounterProfileRepopStrategy" type="int32" />
+                            <Attribute name="encounterProfileTimeBeforeRepop" type="int32" />
                         </Attributes>
 
                         <Collection type="dict">

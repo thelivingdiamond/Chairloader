@@ -1,12 +1,14 @@
 #pragma once
 #include <future>
 #include <SHA256/SHA256.h>
+#include <Manager/GamePath.h>
 
 class GameVersion
 {
 public:
 	static constexpr char VERSIONS_PATH[] = "Versions";
 	static constexpr char XML_NAME[] = "Versions.xml";
+	static constexpr char MOONCRASH_XML_NAME[] = "VersionsMooncrash.xml";
 	static constexpr char DIFF_EXT[] = ".diff.gz";
 
 	enum class Result
@@ -19,7 +21,7 @@ public:
 		Error,
 	};
 
-	GameVersion();
+	explicit GameVersion(GamePath::GameFlavor flavor = GamePath::GameFlavor::Prey);
 	~GameVersion();
 
 	Result GetResult() const { return m_Result; }
@@ -51,6 +53,7 @@ private:
 		SHA256::Digest installedGameHash = {};
 	};
 
+	GamePath::GameFlavor m_Flavor = GamePath::GameFlavor::Prey;
 	std::map<SHA256::Digest, KnownVersion> m_KnownVersions; // Must only be updated along with m_pSupportedVersion
 	KnownVersion* m_pSupportedVersion = nullptr;
 	KnownVersion* m_pInstalledVersion = nullptr;

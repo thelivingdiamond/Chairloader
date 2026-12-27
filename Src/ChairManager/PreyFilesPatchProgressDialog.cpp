@@ -5,6 +5,7 @@
 #include <Manager/ILogger.h>
 #include "PreyFilesPatchProgressDialog.h"
 #include "PreyFilesPatchTask.h"
+#include "ChairManager.h"
 
 PreyFilesPatchProgressDialog::PreyFilesPatchProgressDialog(ILogger* pLogger)
 {
@@ -21,15 +22,21 @@ void PreyFilesPatchProgressDialog::Start()
 
     m_Future = std::async(std::launch::async, [this]()
     {
-        PreyFilesPatchTask task;
-        task.logCallback = [](std::string_view msg) {};
-        task.progressCallback = [this](std::string_view fileName, float progress)
+        auto runPatch = [this](bool mooncrash)
         {
-            auto lock = m_ProgressText.GetScopedLock();
-            m_ProgressText.GetData() = fileName;
+            PreyFilesPatchTask task(mooncrash);
+            task.logCallback = [](std::string_view msg) {};
+            task.progressCallback = [this](std::string_view fileName, float progress)
+            {
+                auto lock = m_ProgressText.GetScopedLock();
+                m_ProgressText.GetData() = fileName;
+            };
+            task.RunTask();
         };
 
-        task.RunTask();
+        runPatch(false);
+        if (ChairManager::Get().GetGamePathUtil().HasMooncrash())
+            runPatch(true);
     });
 }
 

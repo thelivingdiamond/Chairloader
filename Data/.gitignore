@@ -6,6 +6,8 @@
 *.ilk
 /Config
 /PreyFiles
+/PreyFilesMooncrash
+/PreyFilesCampaignProbe
 
 # Generated during build
 /MergingLibrary.xml

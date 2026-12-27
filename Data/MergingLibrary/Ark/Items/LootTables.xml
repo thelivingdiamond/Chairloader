@@ -21,6 +21,7 @@
                     <Node name="ArkLootTable">
                         <Attributes>
                             <Attribute name="Name" type="string" required="true" readOnly="true" />
+                            <Attribute name="ID" type="ArkUniqueId" />
                         </Attributes>
 
                         <Collection type="nodeDict" />
@@ -41,6 +42,7 @@
                                     <Node name="ArkLootSlot">
                                         <Attributes>
                                             <Attribute name="Percent" type="float" required="true" />
+                                            <Attribute name="Spawn" type="string" />
                                             <Attribute name="ch:index" type="int32" required="true" readOnly="true" generated="true" />
                                         </Attributes>
 

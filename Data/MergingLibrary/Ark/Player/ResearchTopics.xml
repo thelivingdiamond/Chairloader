@@ -28,7 +28,7 @@
                             <Attribute name="id" type="ArkResearchTopicIdDef" required="true" readOnly="true" />
                             <Attribute name="name" type="string" required="true" readOnly="true" />
                             <Attribute name="loreScansRequired" type="int32" required="true" />
-                            <Attribute name="label" type="string" required="true" />
+                            <Attribute name="label" type="string" />
                             <Attribute name="lore" type="ArkLoreEntryId" />
                         </Attributes>
 

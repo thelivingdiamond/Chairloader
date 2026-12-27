@@ -29,6 +29,7 @@
                             <Attribute name="FlashID" type="string" required="true" />
                             <Attribute name="LocationA" type="ArkLocationId" required="true" />
                             <Attribute name="LocationB" type="ArkLocationId" required="true" />
+                            <Attribute name="StartsLocked" type="boolString" />
                         </Attributes>
                     </Node>
                 </ChildNodes>

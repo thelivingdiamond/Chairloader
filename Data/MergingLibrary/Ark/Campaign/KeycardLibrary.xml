@@ -17,9 +17,6 @@
                     </PrimaryKey>
                 </Collection>
 
-                <ChildConstraints>
-                    <UniqueAttribute name="Name" />
-                </ChildConstraints>
 
                 <ChildNodes>
                     <Node name="ArkKeyCard">
@@ -27,7 +24,7 @@
                             <Attribute name="ID" type="ArkKeyCardIdDef" required="true" readOnly="true" />
                             <Attribute name="Name" type="string" required="true" readOnly="true" />
                             <Attribute name="Label" type="string" required="true" />
-                            <Attribute name="Location" type="ArkLocationId" required="true" />
+                            <Attribute name="Location" type="ArkLocationId" />
                         </Attributes>
                     </Node>
                 </ChildNodes>
