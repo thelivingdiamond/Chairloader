@@ -1,6 +1,5 @@
 #include <detours/detours.h>
 #include <mem.h>
-#include <winioctl.h>
 #include <Chairloader/SemanticVersion.h>
 #include <Prey/CryCore/Platform/WindowsUtils.h>
 #include <Prey/CrySystem/System.h>
@@ -183,6 +182,11 @@ auto g_CSystem_ChangeUserPath_Hook = CSystem::FChangeUserPath.MakeHook();
 auto g_CSystem_LoadConfiguration_Hook = CSystem::FLoadConfiguration.MakeHook();
 auto g_CSystem_OpenBasicPaks_Hook = CSystem::FOpenBasicPaks.MakeHook();
 auto g_CCryPak_OpenPackCommon_Hook = CCryPak::FOpenPackCommon.MakeHook();
+#ifdef MOONCRASH
+// Mooncrash locates the game root by walking up from the executable until it finds Engine.
+auto Prey_FindCryEngineRoot = PreyFunction<void(unsigned maxPath, char* szRoot)>(0xB2210);
+auto g_FindCryEngineRoot_Hook = Prey_FindCryEngineRoot.MakeHook();
+#endif
 
 void CSystem_CreateSystemVars_Hook(CSystem* const _this)
 {
@@ -287,121 +291,24 @@ bool CCryPak_OpenPackCommon_Hook(CCryPak* const _this, const char* szBindRoot, c
 } // namespace
 
 #ifdef MOONCRASH
-// Mooncrash walks up from the executable until it finds Engine, then treats that
-// directory as the game root. PreditorMooncrash.exe does not live in the game
-// binaries, so Engine, GameSDK, and Localization have to sit next to the exe.
-std::vector<fs::path> g_CreatedContentLinks;
-
-bool CreateDirectoryJunction(const fs::path& linkPath, const fs::path& targetPath)
+void FindCryEngineRoot_Hook(unsigned maxPath, char* szRoot)
 {
-	if (!CreateDirectoryW(linkPath.c_str(), nullptr))
-		return false;
+	if (!szRoot || maxPath == 0)
+		return;
 
-	HANDLE handle = CreateFileW(
-		linkPath.c_str(),
-		GENERIC_WRITE,
-		0,
-		nullptr,
-		OPEN_EXISTING,
-		FILE_FLAG_BACKUP_SEMANTICS | FILE_FLAG_OPEN_REPARSE_POINT,
-		nullptr);
-	if (handle == INVALID_HANDLE_VALUE)
+	// The original walk strips the Engine folder and leaves a trailing slash.
+	fs::path contentRoot = g_InitParams.enginePath.GetContentRoot(GamePath::GameFlavor::Mooncrash);
+	std::string root = contentRoot.u8string();
+	if (!root.empty() && root.back() != '\\' && root.back() != '/')
+		root.push_back('\\');
+
+	if (root.size() + 1 > maxPath)
 	{
-		RemoveDirectoryW(linkPath.c_str());
-		return false;
+		szRoot[0] = '\0';
+		return;
 	}
 
-	std::wstring substitute = L"\\??\\" + fs::absolute(targetPath).wstring();
-	std::wstring printName = fs::absolute(targetPath).wstring();
-	if (substitute.size() > 0x7FFE || printName.size() > 0x7FFE)
-		return false;
-
-	USHORT substituteBytes = (USHORT)(substitute.size() * sizeof(wchar_t));
-	USHORT printBytes = (USHORT)(printName.size() * sizeof(wchar_t));
-
-	struct JunctionReparseBuffer
-	{
-		ULONG ReparseTag;
-		USHORT ReparseDataLength;
-		USHORT Reserved;
-		USHORT SubstituteNameOffset;
-		USHORT SubstituteNameLength;
-		USHORT PrintNameOffset;
-		USHORT PrintNameLength;
-		WCHAR PathBuffer[1];
-	};
-
-	size_t pathBytes = substituteBytes + sizeof(wchar_t) + printBytes + sizeof(wchar_t);
-	size_t totalBytes = offsetof(JunctionReparseBuffer, PathBuffer) + pathBytes;
-	std::vector<char> buffer(totalBytes, 0);
-	auto* data = reinterpret_cast<JunctionReparseBuffer*>(buffer.data());
-	data->ReparseTag = IO_REPARSE_TAG_MOUNT_POINT;
-	data->SubstituteNameOffset = 0;
-	data->SubstituteNameLength = substituteBytes;
-	data->PrintNameOffset = (USHORT)(substituteBytes + sizeof(wchar_t));
-	data->PrintNameLength = printBytes;
-	data->ReparseDataLength = (USHORT)(totalBytes - FIELD_OFFSET(JunctionReparseBuffer, SubstituteNameOffset));
-	memcpy(data->PathBuffer, substitute.c_str(), substituteBytes);
-	memcpy(reinterpret_cast<char*>(data->PathBuffer) + data->PrintNameOffset, printName.c_str(), printBytes);
-
-	DWORD bytesReturned = 0;
-	BOOL ok = DeviceIoControl(handle, FSCTL_SET_REPARSE_POINT, data, (DWORD)totalBytes, nullptr, 0, &bytesReturned, nullptr);
-	CloseHandle(handle);
-	if (!ok)
-	{
-		RemoveDirectoryW(linkPath.c_str());
-		return false;
-	}
-	return true;
-}
-
-void EnsureMooncrashEngineRoot(const fs::path& contentRoot)
-{
-	wchar_t exePath[MAX_PATH] = {};
-	DWORD exePathLen = GetModuleFileNameW(nullptr, exePath, MAX_PATH);
-	if (exePathLen == 0 || exePathLen >= MAX_PATH)
-		throw std::runtime_error("Failed to get the Preditor executable path");
-
-	fs::path exeDir = fs::path(exePath).parent_path();
-	g_CreatedContentLinks.clear();
-
-	for (const char* name : { "Engine", "GameSDK", "Localization" })
-	{
-		fs::path linkPath = exeDir / name;
-		fs::path targetPath = contentRoot / name;
-
-		if (!fs::is_directory(targetPath))
-			throw std::runtime_error(std::string("Mooncrash ") + name + " folder not found: " + targetPath.u8string());
-
-		if (fs::exists(linkPath))
-		{
-			DWORD attrs = GetFileAttributesW(linkPath.c_str());
-			bool isReparse = attrs != INVALID_FILE_ATTRIBUTES && (attrs & FILE_ATTRIBUTE_REPARSE_POINT);
-			std::error_code linkError;
-			std::error_code targetError;
-			fs::path resolvedLink = fs::weakly_canonical(linkPath, linkError);
-			fs::path resolvedTarget = fs::weakly_canonical(targetPath, targetError);
-			if (!isReparse || linkError || targetError || resolvedLink != resolvedTarget)
-				throw std::runtime_error(std::string(name) + " next to PreditorMooncrash.exe does not point at " + targetPath.u8string());
-
-			// Adopt a leftover junction so shutdown can remove it from the shared Data folder.
-			g_CreatedContentLinks.push_back(linkPath);
-			continue;
-		}
-
-		if (!CreateDirectoryJunction(linkPath, targetPath) || !fs::is_directory(linkPath))
-			throw std::runtime_error(std::string("Failed to expose the Mooncrash ") + name + " folder next to PreditorMooncrash.exe");
-
-		g_CreatedContentLinks.push_back(linkPath);
-	}
-}
-
-void RemoveMooncrashEngineRoot()
-{
-	for (const fs::path& linkPath : g_CreatedContentLinks)
-		RemoveDirectoryW(linkPath.c_str());
-
-	g_CreatedContentLinks.clear();
+	memcpy(szRoot, root.c_str(), root.size() + 1);
 }
 #endif
 
@@ -460,9 +367,7 @@ void Engine::PreditorEngine::Load(const InitParams& params)
 	// Change workdir to the engine root. Mooncrash assets live under Whiplash,
 	// and the engine opens GameSDK before Start() returns.
 #ifdef MOONCRASH
-	fs::path contentRoot = params.enginePath.GetContentRoot(GamePath::GameFlavor::Mooncrash);
-	SetCurrentDirectoryW(contentRoot.c_str());
-	Engine::EnsureMooncrashEngineRoot(contentRoot);
+	SetCurrentDirectoryW(params.enginePath.GetContentRoot(GamePath::GameFlavor::Mooncrash).c_str());
 #else
 	SetCurrentDirectoryW(params.enginePath.GetGamePath().c_str());
 #endif
@@ -594,9 +499,6 @@ void Engine::PreditorEngine::Shutdown()
 	}
 
 	m_hSystemMSWSock = nullptr;
-#ifdef MOONCRASH
-	Engine::RemoveMooncrashEngineRoot();
-#endif
 }
 
 void Engine::PreditorEngine::SetAppImGui()
@@ -708,6 +610,9 @@ void Engine::PreditorEngine::ApplyBasePatches()
 	g_CSystem_LoadConfiguration_Hook.SetHookFunc(&CSystem_LoadConfiguration_Hook);
 	g_CSystem_OpenBasicPaks_Hook.SetHookFunc(&CSystem_OpenBasicPaks_Hook);
 	g_CCryPak_OpenPackCommon_Hook.SetHookFunc(&CCryPak_OpenPackCommon_Hook);
+#ifdef MOONCRASH
+	g_FindCryEngineRoot_Hook.SetHookFunc(&FindCryEngineRoot_Hook);
+#endif
 }
 
 void Engine::PreditorEngine::ApplyFullPatches()

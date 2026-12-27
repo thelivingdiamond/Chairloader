@@ -296,8 +296,6 @@ void GameVersion::ShowModals()
 	{
 		ImGui::Text("Patching the game will turn your version of the game into an Epic Games Store version.\n"
 			"Steam/GOG achievements will continue to work. Xbox Game Pass/MS Store achievements will be disabled.");
-		if (m_Flavor == GamePath::GameFlavor::Mooncrash)
-			ImGui::Text("This patches the Mooncrash PreyDll.dll under Whiplash.");
 
 		if (ImGui::Button("Continue"))
 		{
