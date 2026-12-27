@@ -52,6 +52,14 @@
       "output": {
         "outputOnFailure": true
       }
+    },
+    {
+      "name": "ninja-vcpkg-mooncrash",
+      "configurePreset": "ninja-vcpkg-mooncrash",
+      "description": "Test with Ninja the Mooncrash configuration specified with --config",
+      "output": {
+        "outputOnFailure": true
+      }
     }
   ]
 }

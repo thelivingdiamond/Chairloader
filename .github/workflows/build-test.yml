@@ -47,7 +47,7 @@ jobs:
       run: |
         python ./Scripts/print_disk_usage.py
 
-    - name: Run CMake+vcpkg+Ninja+CTest to generate/build/test.
+    - name: Run CMake+vcpkg+Ninja+CTest to generate/build/test (Base game)
       uses: lukka/run-cmake@v10
       id: runcmake
       with:
@@ -59,12 +59,15 @@ jobs:
       env:
         VCPKG_FORCE_SYSTEM_BINARIES: 1
 
-    - name: Configure and build Mooncrash preset
+    - name: Run CMake+vcpkg+Ninja+CTest to generate/build/test (Mooncrash)
       uses: lukka/run-cmake@v10
+      id: runcmake-mooncrash
       with:
         configurePreset: 'ninja-vcpkg-mooncrash'
         buildPreset: 'ninja-vcpkg-mooncrash'
         buildPresetAdditionalArgs: "[`--config`, `${{matrix.buildType}}`]"
+        testPreset: 'ninja-vcpkg-mooncrash'
+        testPresetAdditionalArgs: "[`--build-config`, `${{matrix.buildType}}`]"
       env:
         VCPKG_FORCE_SYSTEM_BINARIES: 1
 
