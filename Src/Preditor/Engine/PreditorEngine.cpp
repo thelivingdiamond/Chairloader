@@ -455,7 +455,7 @@ void Engine::PreditorEngine::Load(const InitParams& params)
 	// Load system mswsock.dll so Chairloader.Loader doesn't run
 	m_hSystemMSWSock = DllHandle(LoadLibraryExA("mswsock.dll", nullptr, LOAD_LIBRARY_SEARCH_SYSTEM32), &FreeLibrary);
 
-	// Change workdir to the game root. Mooncrash assets still live under Whiplash/.
+	// Change workdir to the engine root
 	SetCurrentDirectoryW(params.enginePath.GetGamePath().c_str());
 #ifdef MOONCRASH
 	Engine::EnsureMooncrashEngineRoot(params.enginePath.GetContentRoot(GamePath::GameFlavor::Mooncrash));
