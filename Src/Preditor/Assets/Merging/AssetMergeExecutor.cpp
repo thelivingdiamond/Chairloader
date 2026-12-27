@@ -12,6 +12,7 @@
 #include "Merging/AssetMergeSystem.h"
 #include "Merging/MergeCache.h"
 #include "CMAdapter.h"
+#include <Preditor/PreditorConfig.h>
 
 class Assets::AssetMergeExecutor::ModSystem final : public IChairManager
 {
@@ -347,12 +348,24 @@ Assets::MergeCache Assets::AssetMergeExecutor::CreateCache()
     {
         auto it = cache.files.find(relPath);
 
-        if (it != cache.files.end())
-            continue;
+        if (it == cache.files.end())
+        {
+            // Add new file entry
+            it = cache.files.emplace(relPath, MergeCache::OutFile()).first;
+            it->second.merger = m_pSys->GetMergerNameForFile(relPath);
+        }
 
-        // Add new file entry
-        it = cache.files.emplace(relPath, MergeCache::OutFile()).first;
-        it->second.merger = m_pSys->GetMergerNameForFile(relPath);
+        // These files are merged from the vanilla Prey copy even when no mod changes them.
+        // Record that copy so a later PreyFiles change merges them again.
+        fs::path preyPath = gPreditor->pConfig->GetPreyFiles() / fs::u8path(relPath);
+        std::error_code ec;
+        fs::file_time_type writeTime = fs::last_write_time(preyPath, ec);
+        if (!ec)
+        {
+            it->second.preyModTime = FileModTime(writeTime.time_since_epoch());
+            uint64_t fileSize = fs::file_size(preyPath, ec);
+            it->second.preyFileSize = ec ? 0 : fileSize;
+        }
     }
 
     return cache;

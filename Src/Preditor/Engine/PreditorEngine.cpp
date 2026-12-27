@@ -287,9 +287,10 @@ bool CCryPak_OpenPackCommon_Hook(CCryPak* const _this, const char* szBindRoot, c
 } // namespace
 
 #ifdef MOONCRASH
-// Mooncrash looks for Engine next to the executable, not the working directory.
-bool g_CreatedEngineJunction = false;
-fs::path g_EngineJunctionPath;
+// Mooncrash walks up from the executable until it finds Engine, then treats that
+// directory as the game root. PreditorMooncrash.exe does not live in the game
+// binaries, so Engine, GameSDK, and Localization have to sit next to the exe.
+std::vector<fs::path> g_CreatedContentLinks;
 
 bool CreateDirectoryJunction(const fs::path& linkPath, const fs::path& targetPath)
 {
@@ -362,44 +363,45 @@ void EnsureMooncrashEngineRoot(const fs::path& contentRoot)
 		throw std::runtime_error("Failed to get the Preditor executable path");
 
 	fs::path exeDir = fs::path(exePath).parent_path();
-	fs::path linkPath = exeDir / "Engine";
-	fs::path targetPath = contentRoot / "Engine";
+	g_CreatedContentLinks.clear();
 
-	if (!fs::is_directory(targetPath))
-		throw std::runtime_error("Mooncrash Engine folder not found: " + targetPath.u8string());
-
-	if (fs::exists(linkPath))
+	for (const char* name : { "Engine", "GameSDK", "Localization" })
 	{
-		DWORD attrs = GetFileAttributesW(linkPath.c_str());
-		bool isReparse = attrs != INVALID_FILE_ATTRIBUTES && (attrs & FILE_ATTRIBUTE_REPARSE_POINT);
-		std::error_code linkError;
-		std::error_code targetError;
-		fs::path resolvedLink = fs::weakly_canonical(linkPath, linkError);
-		fs::path resolvedTarget = fs::weakly_canonical(targetPath, targetError);
-		if (!isReparse || linkError || targetError || resolvedLink != resolvedTarget)
-			throw std::runtime_error("Engine next to PreditorMooncrash.exe does not point at " + targetPath.u8string());
+		fs::path linkPath = exeDir / name;
+		fs::path targetPath = contentRoot / name;
 
-		// Adopt a leftover junction so shutdown can remove it from the shared Data folder.
-		g_CreatedEngineJunction = true;
-		g_EngineJunctionPath = linkPath;
-		return;
+		if (!fs::is_directory(targetPath))
+			throw std::runtime_error(std::string("Mooncrash ") + name + " folder not found: " + targetPath.u8string());
+
+		if (fs::exists(linkPath))
+		{
+			DWORD attrs = GetFileAttributesW(linkPath.c_str());
+			bool isReparse = attrs != INVALID_FILE_ATTRIBUTES && (attrs & FILE_ATTRIBUTE_REPARSE_POINT);
+			std::error_code linkError;
+			std::error_code targetError;
+			fs::path resolvedLink = fs::weakly_canonical(linkPath, linkError);
+			fs::path resolvedTarget = fs::weakly_canonical(targetPath, targetError);
+			if (!isReparse || linkError || targetError || resolvedLink != resolvedTarget)
+				throw std::runtime_error(std::string(name) + " next to PreditorMooncrash.exe does not point at " + targetPath.u8string());
+
+			// Adopt a leftover junction so shutdown can remove it from the shared Data folder.
+			g_CreatedContentLinks.push_back(linkPath);
+			continue;
+		}
+
+		if (!CreateDirectoryJunction(linkPath, targetPath) || !fs::is_directory(linkPath))
+			throw std::runtime_error(std::string("Failed to expose the Mooncrash ") + name + " folder next to PreditorMooncrash.exe");
+
+		g_CreatedContentLinks.push_back(linkPath);
 	}
-
-	if (!CreateDirectoryJunction(linkPath, targetPath) || !fs::is_directory(linkPath))
-		throw std::runtime_error("Failed to expose the Mooncrash Engine folder next to PreditorMooncrash.exe");
-
-	g_CreatedEngineJunction = true;
-	g_EngineJunctionPath = linkPath;
 }
 
 void RemoveMooncrashEngineRoot()
 {
-	if (!g_CreatedEngineJunction)
-		return;
+	for (const fs::path& linkPath : g_CreatedContentLinks)
+		RemoveDirectoryW(linkPath.c_str());
 
-	RemoveDirectoryW(g_EngineJunctionPath.c_str());
-	g_CreatedEngineJunction = false;
-	g_EngineJunctionPath.clear();
+	g_CreatedContentLinks.clear();
 }
 #endif
 
@@ -455,10 +457,14 @@ void Engine::PreditorEngine::Load(const InitParams& params)
 	// Load system mswsock.dll so Chairloader.Loader doesn't run
 	m_hSystemMSWSock = DllHandle(LoadLibraryExA("mswsock.dll", nullptr, LOAD_LIBRARY_SEARCH_SYSTEM32), &FreeLibrary);
 
-	// Change workdir to the engine root
-	SetCurrentDirectoryW(params.enginePath.GetGamePath().c_str());
+	// Change workdir to the engine root. Mooncrash assets live under Whiplash,
+	// and the engine opens GameSDK before Start() returns.
 #ifdef MOONCRASH
-	Engine::EnsureMooncrashEngineRoot(params.enginePath.GetContentRoot(GamePath::GameFlavor::Mooncrash));
+	fs::path contentRoot = params.enginePath.GetContentRoot(GamePath::GameFlavor::Mooncrash);
+	SetCurrentDirectoryW(contentRoot.c_str());
+	Engine::EnsureMooncrashEngineRoot(contentRoot);
+#else
+	SetCurrentDirectoryW(params.enginePath.GetGamePath().c_str());
 #endif
 
 	// Add game directory to DLL search path
@@ -731,8 +737,9 @@ void Engine::PreditorEngine::ApplyFullPatches()
 	uint8_t throttlePatch[] = { 0xE9, 0xFE, 0x00 };
 	mem::Patch(dllBase + 0xDC8C9E, throttlePatch, 3);
 #else
-	uint8_t throttlePatch[] = { 0xE9, 0x12, 0x01 };
-	mem::Patch(dllBase + 0xDE5D67, throttlePatch, 3);
+	// jne displacement is 0x110, so a 3-byte jmp would keep the next byte and jump into unrelated code.
+	uint8_t throttlePatch[] = { 0xE9, 0x11, 0x01, 0x00, 0x00, 0x90 };
+	mem::Patch(dllBase + 0xDE5D67, throttlePatch, sizeof(throttlePatch));
 #endif
 
 	// CCryAction::PostUpdate: Remove p3DEngine->PrepareOcclusion calls because SceneViewport changes the camera

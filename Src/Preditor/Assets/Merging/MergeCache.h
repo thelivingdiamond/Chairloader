@@ -42,9 +42,18 @@ public:
         //! List of source files.
         std::vector<SourceFile> sourceFiles;
 
+        //! Vanilla Prey file time for always-merge files.
+        FileModTime preyModTime = FileModTime();
+
+        //! Vanilla Prey file size for always-merge files.
+        uint64_t preyFileSize = 0;
+
         bool SelfEqualsTo(const OutFile& other) const
         {
-            return merger == other.merger;
+            return
+                merger == other.merger &&
+                preyModTime == other.preyModTime &&
+                preyFileSize == other.preyFileSize;
         }
     };
     
