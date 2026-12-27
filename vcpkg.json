@@ -1,7 +1,7 @@
 {
   "name": "chairloader",
   "version-string": "1.4.0",
-  "description": "An extensible Prey (2017) and Mooncrash modding framework",
+  "description": "An extensible Prey (2017) framework",
   "builtin-baseline": "56bb2411609227288b70117ead2c47585ba07713",
   "$deps_": "Please, keep sorted alphabetically",
   "$boost": "Don't include the whole Boost!",
