@@ -19,6 +19,9 @@
                     <Attribute name="id" type="ArkObjectiveIdDef" required="true" readOnly="true" />
                     <Attribute name="title" type="string" required="true" />
                     <Attribute name="optional" type="boolString" required="true" />
+                    <Attribute name="crypto" type="int32" />
+                    <Attribute name="owner" type="string" />
+                    <Attribute name="countsForQuantumLeap" type="boolString" />
                 </Attributes>
 
                 <Collection type="nodeDict" />

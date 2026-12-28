@@ -2,6 +2,7 @@
 #include <Prey/CrySystem/File/ICryPak.h>
 #include <Prey/CrySystem/ZipDirStructures.h>
 #include <Chairloader/ChairXmlUtils.h>
+#include <Manager/GamePath.h>
 #include <Manager/PreditorFiles.h>
 #include <mem.h>
 #include "ExtractionStage.h"
@@ -201,7 +202,8 @@ void ExtractionStage::Cancel()
 
 void ExtractionStage::LoadExtractList()
 {
-	fs::path path = PreditorApp::Get()->GetProgramPath() / "Preditor/ExtractList.xml";
+	const char* listName = m_Opts.mooncrash ? "Preditor/ExtractListMooncrash.xml" : "Preditor/ExtractList.xml";
+	fs::path path = PreditorApp::Get()->GetProgramPath() / listName;
 	pugi::xml_parse_result result = m_ExtractList.load_file(path.c_str());
 
 	if (!result)
@@ -230,7 +232,10 @@ void ExtractionStage::ExtractPak(const pugi::xml_node node)
 
 	// Open the archive
 	std::string relativePath = node.attribute("path").as_string();
-	fs::path fullPath = m_Opts.gamePath / "GameSDK" / fs::u8path(relativePath);
+	fs::path contentRoot = m_Opts.mooncrash
+		? GamePath::GetContentRoot(m_Opts.gamePath, GamePath::GameFlavor::Mooncrash)
+		: m_Opts.gamePath;
+	fs::path fullPath = contentRoot / "GameSDK" / fs::u8path(relativePath);
 
 	if (!fs::exists(fullPath))
 	{

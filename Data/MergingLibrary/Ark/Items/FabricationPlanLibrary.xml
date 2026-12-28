@@ -20,6 +20,25 @@
         <Collection type="nodeDict" />
 
         <ChildNodes>
+            <Node name="Categories">
+                <Attributes />
+                <Collection type="dict">
+                    <PrimaryKey>
+                        <ChildAttribute name="id" />
+                    </PrimaryKey>
+                </Collection>
+                <ChildNodes>
+                    <Node name="ArkFabricationPlanCategory">
+                        <Attributes>
+                            <Attribute name="id" type="ArkUniqueId" required="true" readOnly="true" />
+                            <Attribute name="Name" type="string" required="true" />
+                            <Attribute name="Label" type="string" required="true" />
+                        </Attributes>
+                    </Node>
+                </ChildNodes>
+            </Node>
+
+
             <Node name="FabricationPlans">
                 <Attributes />
 
@@ -33,7 +52,9 @@
                     <Node name="ArkFabricationPlan">
                         <Attributes>
                             <Attribute name="id" type="ArkFabricationPlanIdDef" required="true" readOnly="true" />
-                            <Attribute name="name" type="string" required="true" />
+                            <Attribute name="name" type="string" />
+                            <Attribute name="Name" type="string" />
+                            <Attribute name="Label" type="string" />
                             <Attribute name="archetype" type="ArchetypeName" required="true" />
                             <Attribute name="description" type="string" required="true" />
                             <Attribute name="organicCount" type="int32" required="true" />
@@ -43,8 +64,31 @@
                             <Attribute name="rawMaterialClass" type="string" required="true" />
                             <Attribute name="positionOffset" type="Vec3" required="true" />
                             <Attribute name="rotationOffset" type="Ang3" required="true" />
-                            <Attribute name="useShortAnimation" type="boolString" required="true" />
+                            <Attribute name="useShortAnimation" type="boolString" />
+                            <Attribute name="CryptoCost" type="int32" />
+                            <Attribute name="QualityTier" type="string" />
+                            <Attribute name="Category" type="ArkUniqueId" />
+                            <Attribute name="ReadyRoomLimit" type="int32" />
+                            <Attribute name="ReadyRoomArchetype" type="ArchetypeName" />
                         </Attributes>
+                        <Collection type="nodeDict" />
+                        <ChildNodes>
+                            <Node name="SharedLimitPlans">
+                                <Attributes />
+                                <Collection type="dict">
+                                    <PrimaryKey>
+                                        <ChildAttribute name="Value" />
+                                    </PrimaryKey>
+                                </Collection>
+                                <ChildNodes>
+                                    <Node name="SharedLimitPlan">
+                                        <Attributes>
+                                            <Attribute name="Value" type="ArkFabricationPlanId" required="true" readOnly="true" />
+                                        </Attributes>
+                                    </Node>
+                                </ChildNodes>
+                            </Node>
+                        </ChildNodes>
                     </Node>
                 </ChildNodes>
             </Node>

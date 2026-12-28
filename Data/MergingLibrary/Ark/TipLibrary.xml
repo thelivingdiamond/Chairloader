@@ -28,7 +28,7 @@
                             <Attribute name="Name" type="string" required="true" readOnly="true" />
                             <Attribute name="Content" type="string" required="true" />
                             <Attribute name="Sequence" type="ArkTipSequenceId" />
-                            <Attribute name="HideOnDeathScreen" type="boolString" required="true" />
+                            <Attribute name="HideOnDeathScreen" type="boolString" />
                         </Attributes>
 
                         <Collection type="nodeDict" />

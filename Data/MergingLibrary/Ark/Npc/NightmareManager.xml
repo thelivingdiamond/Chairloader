@@ -5,20 +5,24 @@
     xsi:schemaLocation="https://thelivingdiamond.github.io/Chairloader/Xsd/Chairloader ../../../../Xsd/Chairloader/MergingPolicy.xsd">
     <Node name="NightmareManager">
         <Attributes>
+            <Attribute name="SpawnOnDoomLevel" type="int32" />
+            <Attribute name="OnNewLevelSpawnDelaySeconds" type="float" />
+            <Attribute name="OnDeathSpawnDelayMins" type="float" />
+            <Attribute name="OnDissipatedSpawnDelayMins" type="float" />
             <Attribute name="NightmareArchetypePath" type="ArchetypeName" required="true" />
-            <Attribute name="NightmareHeatSpawnThreshold" type="float" required="true" />
-            <Attribute name="NightmareHeatLeakPerMinute" type="float" required="true" />
+            <Attribute name="NightmareHeatSpawnThreshold" type="float" />
+            <Attribute name="NightmareHeatLeakPerMinute" type="float" />
             <Attribute name="NightmareSpawnDelayTimer" type="float" required="true" />
             <Attribute name="NightmarePostSpawnFxDelayTimer" type="float" required="true" />
             <Attribute name="NightmareSpawnSfx" type="string" required="true" />
             <Attribute name="NightmareRoarSfx" type="string" required="true" />
             <Attribute name="CameraShakeSfx" type="string" required="true" />
-            <Attribute name="RespawnCooldownOnSpawnInMinutes" type="float" required="true" />
-            <Attribute name="RespawnCooldownOnDeathInMinutes" type="float" required="true" />
-            <Attribute name="PassiveCooldownInitialCooldownOnEnableMinutes" type="float" required="true" />
-            <Attribute name="PassiveCooldownOnCombatInMinutes" type="float" required="true" />
-            <Attribute name="PassiveCooldownOnPassiveSpawnMinutes" type="float" required="true" />
-            <Attribute name="OffscreenTimeRequiredToSpawn" type="float" required="true" />
+            <Attribute name="RespawnCooldownOnSpawnInMinutes" type="float" />
+            <Attribute name="RespawnCooldownOnDeathInMinutes" type="float" />
+            <Attribute name="PassiveCooldownInitialCooldownOnEnableMinutes" type="float" />
+            <Attribute name="PassiveCooldownOnCombatInMinutes" type="float" />
+            <Attribute name="PassiveCooldownOnPassiveSpawnMinutes" type="float" />
+            <Attribute name="OffscreenTimeRequiredToSpawn" type="float" />
             <Attribute name="ShakeRangeMin" type="float" required="true" />
             <Attribute name="ShakeRangeMax" type="float" required="true" />
             <Attribute name="ShakeDistance" type="float" required="true" />

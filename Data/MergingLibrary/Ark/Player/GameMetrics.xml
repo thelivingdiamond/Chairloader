@@ -31,6 +31,10 @@
                             <Attribute name="DefaultValue" type="int32" required="true" />
                             <Attribute name="VisibilityThreshold" type="int32" required="true" />
                             <Attribute name="HiddenFromUI" type="boolString" required="true" />
+                            <Attribute name="CryptoValue" type="int32" />
+                            <Attribute name="ApplyDoomCryptoMultiplier" type="boolString" />
+                            <Attribute name="NonLinearCrypto" type="boolString" />
+                            <Attribute name="ResetWithSimulation" type="boolString" />
                         </Attributes>
                     </Node>
                 </ChildNodes>

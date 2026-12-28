@@ -182,6 +182,11 @@ auto g_CSystem_ChangeUserPath_Hook = CSystem::FChangeUserPath.MakeHook();
 auto g_CSystem_LoadConfiguration_Hook = CSystem::FLoadConfiguration.MakeHook();
 auto g_CSystem_OpenBasicPaks_Hook = CSystem::FOpenBasicPaks.MakeHook();
 auto g_CCryPak_OpenPackCommon_Hook = CCryPak::FOpenPackCommon.MakeHook();
+#ifdef MOONCRASH
+// Mooncrash locates the game root by walking up from the executable until it finds Engine.
+auto Prey_FindCryEngineRoot = PreyFunction<void(unsigned maxPath, char* szRoot)>(0xB2210);
+auto g_FindCryEngineRoot_Hook = Prey_FindCryEngineRoot.MakeHook();
+#endif
 
 void CSystem_CreateSystemVars_Hook(CSystem* const _this)
 {
@@ -257,7 +262,11 @@ void CSystem_OpenBasicPaks_Hook(CSystem* const _this)
 		if (g_InitParams.loadGamePaks)
 		{
 			// Load all PAKs from the original GameSDK
+#ifdef MOONCRASH
+			std::string gameSdkPath = (g_InitParams.enginePath.GetContentRoot(GamePath::GameFlavor::Mooncrash) / "GameSDK").u8string();
+#else
 			std::string gameSdkPath = (g_InitParams.enginePath.GetGamePath() / "GameSDK").u8string();
+#endif
 			_this->m_env->pCryPak->AddMod(gameSdkPath.c_str());
 			_this->m_env->pCryPak->OpenPacks((gameSdkPath + "/*.pak").c_str(), ICryPak::FLAGS_PATH_REAL, nullptr);
 			_this->m_env->pCryPak->OpenPacks((gameSdkPath + "/Precache/Patch*.pak").c_str(), ICryPak::FLAGS_PATH_REAL, nullptr);
@@ -280,6 +289,29 @@ bool CCryPak_OpenPackCommon_Hook(CCryPak* const _this, const char* szBindRoot, c
 }
 
 } // namespace
+
+#ifdef MOONCRASH
+void FindCryEngineRoot_Hook(unsigned maxPath, char* szRoot)
+{
+	if (!szRoot || maxPath == 0)
+		return;
+
+	// The original walk strips the Engine folder and leaves a trailing slash.
+	fs::path contentRoot = g_InitParams.enginePath.GetContentRoot(GamePath::GameFlavor::Mooncrash);
+	std::string root = contentRoot.u8string();
+	if (!root.empty() && root.back() != '\\' && root.back() != '/')
+		root.push_back('\\');
+
+	if (root.size() + 1 > maxPath)
+	{
+		szRoot[0] = '\0';
+		return;
+	}
+
+	memcpy(szRoot, root.c_str(), root.size() + 1);
+}
+#endif
+
 } // namespace Engine
 
 IPreditorEngine* IPreditorEngine::Get() { return &Engine::g_PreditorEngine; }
@@ -332,11 +364,20 @@ void Engine::PreditorEngine::Load(const InitParams& params)
 	// Load system mswsock.dll so Chairloader.Loader doesn't run
 	m_hSystemMSWSock = DllHandle(LoadLibraryExA("mswsock.dll", nullptr, LOAD_LIBRARY_SEARCH_SYSTEM32), &FreeLibrary);
 
-	// Change workdir to engine root
+	// Change workdir to the engine root. Mooncrash assets live under Whiplash,
+	// and the engine opens GameSDK before Start() returns.
+#ifdef MOONCRASH
+	SetCurrentDirectoryW(params.enginePath.GetContentRoot(GamePath::GameFlavor::Mooncrash).c_str());
+#else
 	SetCurrentDirectoryW(params.enginePath.GetGamePath().c_str());
+#endif
 
 	// Add game directory to DLL search path
+#ifdef MOONCRASH
+	fs::path binariesPath = params.enginePath.GetGamePath() / params.enginePath.GetMooncrashBinDir();
+#else
 	fs::path binariesPath = params.enginePath.GetGamePath() / params.enginePath.GetGameBinDir();
+#endif
 	AddDllDirectory(binariesPath.c_str());
 
 	// Load the DLL
@@ -433,6 +474,9 @@ bool Engine::PreditorEngine::Start(const InitParams& params)
 
 	m_pGameStartup = pStartup;
 	::ShowCursor(1); // CGameStartup::Init calls with 0
+#ifdef MOONCRASH
+	SetCurrentDirectoryW(params.enginePath.GetContentRoot(GamePath::GameFlavor::Mooncrash).c_str());
+#endif
 	return true;
 }
 
@@ -566,6 +610,9 @@ void Engine::PreditorEngine::ApplyBasePatches()
 	g_CSystem_LoadConfiguration_Hook.SetHookFunc(&CSystem_LoadConfiguration_Hook);
 	g_CSystem_OpenBasicPaks_Hook.SetHookFunc(&CSystem_OpenBasicPaks_Hook);
 	g_CCryPak_OpenPackCommon_Hook.SetHookFunc(&CCryPak_OpenPackCommon_Hook);
+#ifdef MOONCRASH
+	g_FindCryEngineRoot_Hook.SetHookFunc(&FindCryEngineRoot_Hook);
+#endif
 }
 
 void Engine::PreditorEngine::ApplyFullPatches()
@@ -579,97 +626,203 @@ void Engine::PreditorEngine::ApplyFullPatches()
 	uint8_t* dllBase = (uint8_t*)m_hPreyDll.get();
 
 	// CD3D9Renderer::ChangeResolution: Remove log when resizing the viewport
+#ifndef MOONCRASH
 	mem::Nop(dllBase + 0xF2259D, 0xF225A0 - 0xF2259D); // Changing resolution...
 	mem::Nop(dllBase + 0xF22D91, 0xF22D94 - 0xF22D91); // Window resolution: %dx%dx%d (%s)
 	mem::Nop(dllBase + 0xF22DB3, 0xF22DB6 - 0xF22DB3); // Render resolution: %dx%d
+#else
+	mem::Nop(dllBase + 0xF3E8BD, 0xF3E8C0 - 0xF3E8BD); // Changing resolution...
+	mem::Nop(dllBase + 0xF3F0B1, 0xF3F0B4 - 0xF3F0B1); // Window resolution: %dx%dx%d (%s)
+	mem::Nop(dllBase + 0xF3F0D3, 0xF3F0D6 - 0xF3F0D3); // Render resolution: %dx%d
+#endif
 
 	// CSystem::Update: Remove FPS throttling when window is unfocused
-	// jnz loc_7F0000DC8DA1-> jmp loc_7F0000DC8DA1
+	// Jump displacement differs between Prey and Mooncrash.
+#ifndef MOONCRASH
 	uint8_t throttlePatch[] = { 0xE9, 0xFE, 0x00 };
 	mem::Patch(dllBase + 0xDC8C9E, throttlePatch, 3);
+#else
+	// jne displacement is 0x110, so a 3-byte jmp would keep the next byte and jump into unrelated code.
+	uint8_t throttlePatch[] = { 0xE9, 0x11, 0x01, 0x00, 0x00, 0x90 };
+	mem::Patch(dllBase + 0xDE5D67, throttlePatch, sizeof(throttlePatch));
+#endif
 
 	// CCryAction::PostUpdate: Remove p3DEngine->PrepareOcclusion calls because SceneViewport changes the camera
+#ifndef MOONCRASH
 	mem::Nop(dllBase + 0x5C6AA7, 0x5C6AAA - 0x5C6AA7);
 	mem::Nop(dllBase + 0x5C6C50, 0x5C6C53 - 0x5C6C50);
+#else
+	mem::Nop(dllBase + 0x5DFDF7, 0x5DFDFA - 0x5DFDF7);
+	mem::Nop(dllBase + 0x5DFFA0, 0x5DFFA3 - 0x5DFFA0);
+#endif
 
 	// ArkGame::Update: Remove screen fade in (call to pRenderer->Draw2dImage)
+#ifndef MOONCRASH
 	mem::Nop(dllBase + 0x1170D9E, 0x1170DA4 - 0x1170D9E);
+#else
+	mem::Nop(dllBase + 0x11EA2D3, 0x11EA2D9 - 0x11EA2D3);
+#endif
 
 	// CActionGame::OnEditorSetGameMode: Remove IFlashUI::Reload (hides HUD for some reason)
+#ifndef MOONCRASH
 	mem::Nop(dllBase + 0x5AF312, 0x5AF315 - 0x5AF312);
+#else
+	mem::Nop(dllBase + 0x5C89D2, 0x5C89D5 - 0x5C89D2);
+#endif
 
 	// CGame::EditorResetGame
+#ifndef MOONCRASH
 	mem::Nop(dllBase + 0x16CFCFD, 0x16CFD02 - 0x16CFCFD); // Remove ArkNpcGameEffectManager::Reset call (causes a purecall crash when spawning NPCs)
 	mem::Nop(dllBase + 0x16CFCDD, 0x16CFCE2 - 0x16CFCDD); // Remove ArkNpcAreaManager::Reset call (causes a crash somewhere in nav system)
 	// mem::Nop(dllBase + 0x16CFD95, 0x16CFD9A - 0x16CFD95); // Remove CArkGlooIslandNavLinkManager::Reset call (causes a different crash somewhere in nav system)
+#else
+	mem::Nop(dllBase + 0x17F3708, 0x17F370D - 0x17F3708); // Remove ArkNpcGameEffectManager::Reset call
+	mem::Nop(dllBase + 0x17F36E8, 0x17F36ED - 0x17F36E8); // Remove ArkNpcAreaManager::Reset call
+#endif
 }
 
 void Engine::PreditorEngine::ApplyMinimalPatches(const InitParams& params)
 {
 	uint8_t* dllBase = (uint8_t*)m_hPreyDll.get();
 
-	// CSystem::CSystem: Disable CHardwareMouse
+	// CSystem::Init: Disable CHardwareMouse
 	uint8_t byte = 0xEB;
+#ifndef MOONCRASH
 	mem::Patch(dllBase + 0xDD41E8, &byte, 1);
+#else
+	mem::Patch(dllBase + 0xDF1321, &byte, 1);
+#endif
 
 	// CSystem::Update: nop pRenderer->GetPixelAspectRatio
+#ifndef MOONCRASH
 	mem::Nop(dllBase + 0xDC8E4A, 0x40);
+#else
+	mem::Nop(dllBase + 0xDE5F2A, 0x40);
+#endif
 
 	// CSystem::Init: Disable CSharedFlashPlayerResources::Init
+#ifndef MOONCRASH
 	mem::Nop(dllBase + 0xDD3D63, 0x1A);
+#else
+	mem::Nop(dllBase + 0xDF0E93, 0x1A);
+#endif
 
 	// CSystem::Init: Init ScriptSystem without renderer
+#ifndef MOONCRASH
 	mem::Nop(dllBase + 0xDD4689, 0x1A);
+#else
+	mem::Nop(dllBase + 0xDF17FF, 0x1A);
+#endif
 
 	// CGameStartup::Init: Remove SetWindowLongPtrA call
+#ifndef MOONCRASH
 	mem::Nop(dllBase + 0x1739C32, 0x1A);
+#else
+	mem::Nop(dllBase + 0x1860AAC, 0x1A);
+#endif
 
 	// OnHFOVChanged: Nop the whole thing until ret
+#ifndef MOONCRASH
 	mem::Nop(dllBase + 0x16F8CB0, 0x11D);
+#else
+	mem::Nop(dllBase + 0x181CC30, 0x11D);
+#endif
 
 	// CGame::Init: Skip CUIManager
+#ifndef MOONCRASH
 	mem::Nop(dllBase + 0x16D0B2A, 0x14);
 	mem::Nop(dllBase + 0x16D0B4B, 0x05);
+#else
+	mem::Nop(dllBase + 0x17F45FC, 0x14);
+	mem::Nop(dllBase + 0x17F461D, 0x05);
+#endif
 
 	// CGame::Init
+#ifndef MOONCRASH
 	mem::Nop(dllBase + 0x16D0C93, 0x03);	// Skip CGame::LoadActionMaps
 	mem::Nop(dllBase + 0x16D0E39, 0x05);	// Skip ArkGame::Init
+#else
+	mem::Nop(dllBase + 0x17F4764, 0x03);	// Skip CGame::LoadActionMaps
+	mem::Nop(dllBase + 0x17F4912, 0x05);	// Skip ArkGame::Init
+	// ArkGame::Shutdown reads a pointer that ArkGame::Init sets. Prey checks it for null; Mooncrash does not.
+	{
+		uint8_t shutdownRet = 0xC3;
+		mem::Patch(dllBase + 0x11E9C80, &shutdownRet, 1);
+	}
+#endif
 
 	// CGame::InitGameType: Remove pHardwareMouse calls
+#ifndef MOONCRASH
 	mem::Nop(dllBase + 0x16D1A0C, 0x16D1A12 - 0x16D1A0C);
 	mem::Nop(dllBase + 0x16D1CB7, 0x16D1CBD - 0x16D1CB7);
+#else
+	mem::Nop(dllBase + 0x17F52FC, 0x17F5302 - 0x17F52FC);
+	mem::Nop(dllBase + 0x17F55A7, 0x17F55AD - 0x17F55A7);
+#endif
 
 	// CGame::InitGameType: Remove p3DEngine call
 	uint8_t opcode_ret = 0xC3;
+#ifndef MOONCRASH
 	mem::Nop(dllBase + 0x16D1D47, 0x16D1D4A - 0x16D1D47);
 	mem::Patch(dllBase + 0x16D1D54, &opcode_ret, 1);
+#else
+	mem::Nop(dllBase + 0x17F5637, 0x17F563A - 0x17F5637);
+	mem::Patch(dllBase + 0x17F5644, &opcode_ret, 1);
+#endif
 
 	// ArkGame::CompleteInit: Don't do anything
+#ifndef MOONCRASH
 	mem::Patch(dllBase + 0x116CE30, &opcode_ret, 1);
+#else
+	mem::Patch(dllBase + 0x11E5F10, &opcode_ret, 1);
+#endif
 
 	// CLevelSystem::OnLoadingProgress Remove p3DEngine call
+#ifndef MOONCRASH
 	mem::Nop(dllBase + 0x356F49, 0x356F52 - 0x356F49);
+#else
+	mem::Nop(dllBase + 0x371759, 0x371762 - 0x371759);
+#endif
 
 	// CCryAction::CompleteInit
+#ifndef MOONCRASH
 	mem::Nop(dllBase + 0x5BDEF7, 0x5BDF0B - 0x5BDEF7); // Remove CMaterialEffects
 	mem::Nop(dllBase + 0x5BE020, 0x5BE039 - 0x5BE020); // Remove p3DEngine->GetMaterialManager
 	mem::Nop(dllBase + 0x5BE07C, 0x5BE07E - 0x5BE07C); // Skip a bunch of code
+#else
+	mem::Nop(dllBase + 0x5D7687, 0x5D769B - 0x5D7687); // Remove CMaterialEffects
+	mem::Nop(dllBase + 0x5D77B0, 0x5D77C9 - 0x5D77B0); // Remove p3DEngine->GetMaterialManager
+	mem::Nop(dllBase + 0x5D780C, 0x5D780E - 0x5D780C); // Skip a bunch of code
+#endif
 
-
+#ifndef MOONCRASH
 	mem::Nop(dllBase + 0x49DD5A, 0x49DD5F - 0x49DD5A); // skip game:start node constructor
 	mem::Nop(dllBase + 0x49DD70, 0x49DD79 - 0x49DD70); // skip game:start node constructor
 
 	mem::Nop(dllBase + 0x179447B, 0x1794480 - 0x179447B); // skip CTacticalScanNode Hud Event Register Call
 
 	mem::Nop(dllBase + 0x11C92D1, 0x11C9300 - 0x11C92D1); // skip CArkFlowNodeMimicPlayerEvent UI Calls
+#else
+	mem::Nop(dllBase + 0x4B6FCA, 0x4B6FCF - 0x4B6FCA); // skip game:start node constructor
+	mem::Nop(dllBase + 0x4B6FE0, 0x4B6FE9 - 0x4B6FE0); // skip game:start node constructor
+
+	mem::Nop(dllBase + 0x18BADCB, 0x18BADD0 - 0x18BADCB); // skip CTacticalScanNode Hud Event Register Call
+
+	mem::Nop(dllBase + 0x124AD11, 0x124AD40 - 0x124AD11); // skip CArkFlowNodeMimicPlayerEvent UI Calls
+#endif
 
 	if (params.caseSensitivePaks)
 	{
 		// ZipDir::CacheFactory::BuildFileEntryMap: Remove tolower call
 		// This will break opening files in paks by name.
 		uint8_t toLowerPatch[] = { 0x89, 0xC8 }; // mov eax, ecx
+#ifndef MOONCRASH
 		mem::Nop(dllBase + 0xE42A43, 0xE42A49 - 0xE42A43);
 		mem::Patch(dllBase + 0xE42A43, toLowerPatch, std::size(toLowerPatch));
+#else
+		mem::Nop(dllBase + 0xE5F0A3, 0xE5F0A9 - 0xE5F0A3);
+		mem::Patch(dllBase + 0xE5F0A3, toLowerPatch, std::size(toLowerPatch));
+#endif
 	}
 }
 

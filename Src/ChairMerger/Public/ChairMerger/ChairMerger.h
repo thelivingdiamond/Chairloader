@@ -114,13 +114,18 @@ public:
     //! @param  outputRoot          Where to place output directories.
     //! @param  gamePath            Game directory.
     //! @param  pLogger             Logger instance to use.
-    //! @param  pChairManager       Mod manager instance to use.
+    //! @param  contentRoot         Prey root, or PreyRoot/Whiplash for Mooncrash. Empty uses gamePath.
+    //! @param  patchChecksumsFile  Checksum file name inside mergerFiles.
+    //! @param  mooncrash           Apply MergingLibraryMooncrash overrides.
     ChairMerger(
         const fs::path& mergerFiles,
         const fs::path& preyFiles,
         const fs::path& outputRoot,
         const fs::path& gamePath,
-        ILogger* pLogger);
+        ILogger* pLogger,
+        const fs::path& contentRoot = {},
+        const char* patchChecksumsFile = "patchChecksums.xml",
+        bool mooncrash = false);
 
     ~ChairMerger();
 
@@ -261,6 +266,7 @@ protected:
     fs::path m_LevelFilesPath = "";
     fs::path m_LocalizationFilesPath = "";
     fs::path m_PrecacheFilesPath = "";
+    std::string m_PatchChecksumsFile = "patchChecksums.xml";
 
     //! Mods for merging
     std::vector<Mod> m_Mods;

@@ -18,6 +18,7 @@
                     <Attribute name="id" type="int32" required="true" readOnly="true" />
                     <Attribute name="name" type="string" required="true" readOnly="true" />
 
+                    <Attribute name="bBreakable" type="boolString" />
                     <Attribute name="activationCooldown" type="float" required="true" />
                     <Attribute name="blockDamageTime" type="float" required="true" />
                     <Attribute name="startAudioTrigger" type="string" required="true" />
@@ -183,6 +184,7 @@
                     <Attribute name="characterEffectType" type="float" required="true" />
                     <Attribute name="defaultEffectRadius" type="float" required="true" />
                     <Attribute name="bStoppedByGoo" type="bool" required="true" />
+                    <Attribute name="bAuraPersistsForever" type="boolString" />
                 </Attributes>
             </Node>
 
@@ -197,6 +199,7 @@
                     <Attribute name="glooLowerThresholdPreBreakSfxTime" type="float" required="true" />
                     <Attribute name="glooSignalModifier" type="ArkSignalModifierId" required="true" />
                     <Attribute name="glooGrowAccumulationSpeedPerSecond" type="float" required="true" />
+                    <Attribute name="glooPartialPercentageToCancelAbilities" type="float" />
                 </Attributes>
             </Node>
 
@@ -252,6 +255,8 @@
                     <Attribute name="energizedExplosionRadius" type="float" required="true" />
                     <Attribute name="energizedExplosionImpulse" type="float" required="true" />
                     <Attribute name="energizedExplosionCameraShakeId" type="ArkCameraShakeId" required="true" />
+                    <Attribute name="energizedNeededForHostility" type="float" />
+                    <Attribute name="bGoHostileToEnergize" type="boolString" />
                 </Attributes>
             </Node>
 
@@ -359,8 +364,10 @@
 
                     <Attribute name="stunSignalModifierId" type="ArkSignalModifierId" required="true" />
                     <Attribute name="stunVfxDuration" type="float" required="true" />
-                    <Attribute name="bStunRagdoll" type="boolString" required="true" />
+                    <Attribute name="bStunRagdoll" type="boolString" />
+                    <Attribute name="bStunUnconscious" type="boolString" />
                     <Attribute name="bStunLastsForever" type="boolString" required="true" />
+                    <Attribute name="bStopOnAnyDamage" type="boolString" />
                 </Attributes>
             </Node>
 
@@ -368,6 +375,122 @@
                 <Attributes>
                     <Attribute name="id" type="int32" required="true" readOnly="true" />
                     <Attribute name="name" type="string" required="true" readOnly="true" />
+                </Attributes>
+            </Node>
+            <Node name="ArkNpcGameEffect_Armored">
+                <Attributes>
+                    <Attribute name="id" type="int32" required="true" readOnly="true" />
+                    <Attribute name="name" type="string" required="true" readOnly="true" />
+                    <Attribute name="armoredMaterial" type="string" required="true" />
+                    <Attribute name="armoredSubMaterial" type="string" required="true" />
+                    <Attribute name="armoredDamageScale" type="float" required="true" />
+                </Attributes>
+            </Node>
+            <Node name="ArkNpcGameEffect_Blind">
+                <Attributes>
+                    <Attribute name="id" type="int32" required="true" readOnly="true" />
+                    <Attribute name="name" type="string" required="true" readOnly="true" />
+                    <Attribute name="damageSampleTime" type="float" required="true" />
+                    <Attribute name="damageToGetKnownAttention" type="float" required="true" />
+                    <Attribute name="numberOfHitsToGetKnownAttention" type="int32" required="true" />
+                </Attributes>
+            </Node>
+            <Node name="ArkNpcGameEffect_ControlCorruptedNpcs">
+                <Attributes>
+                    <Attribute name="id" type="int32" required="true" readOnly="true" />
+                    <Attribute name="name" type="string" required="true" readOnly="true" />
+                    <Attribute name="minRadiusToLeader" type="float" required="true" />
+                    <Attribute name="maxRadiusToLeader" type="float" required="true" />
+                    <Attribute name="refreshPositionCooldown" type="float" required="true" />
+                    <Attribute name="refreshPositionsOnLeaderMoveDistance" type="float" required="true" />
+                </Attributes>
+            </Node>
+            <Node name="ArkNpcGameEffect_CorpseHunger">
+                <Attributes>
+                    <Attribute name="id" type="int32" required="true" readOnly="true" />
+                    <Attribute name="name" type="string" required="true" readOnly="true" />
+                    <Attribute name="searchInterval" type="float" required="true" />
+                    <Attribute name="searchIntervalPostDamage" type="float" required="true" />
+                </Attributes>
+            </Node>
+            <Node name="ArkNpcGameEffect_FastTurnOnDamage">
+                <Attributes>
+                    <Attribute name="id" type="int32" required="true" readOnly="true" />
+                    <Attribute name="name" type="string" required="true" readOnly="true" />
+                    <Attribute name="fastTurnDamageThreshold" type="float" required="true" />
+                    <Attribute name="fastTurnDamageSampleTime" type="float" required="true" />
+                    <Attribute name="fastTurnDuration" type="float" required="true" />
+                    <Attribute name="fastTurnCooldownDuration" type="float" required="true" />
+                    <Attribute name="fastTurnSpeed" type="float" required="true" />
+                    <Attribute name="fastTurnStopOnReachedTargetThresholdAngle" type="float" required="true" />
+                </Attributes>
+            </Node>
+            <Node name="ArkNpcGameEffect_HostileToDamage">
+                <Attributes>
+                    <Attribute name="id" type="int32" required="true" readOnly="true" />
+                    <Attribute name="name" type="string" required="true" readOnly="true" />
+                    <Attribute name="hostilityDamageThreshold" type="float" required="true" />
+                    <Attribute name="hostilityDamageSampleTime" type="float" required="true" />
+                    <Attribute name="qBeamSignalDamageEquivalent" type="float" required="true" />
+                </Attributes>
+            </Node>
+            <Node name="ArkNpcGameEffect_Pet">
+                <Attributes>
+                    <Attribute name="id" type="int32" required="true" readOnly="true" />
+                    <Attribute name="name" type="string" required="true" readOnly="true" />
+                    <Attribute name="interactHoldDurationSec" type="float" required="true" />
+                </Attributes>
+            </Node>
+            <Node name="ArkNpcGameEffect_TelepathShield">
+                <Attributes>
+                    <Attribute name="id" type="int32" required="true" readOnly="true" />
+                    <Attribute name="name" type="string" required="true" readOnly="true" />
+                    <Attribute name="dissolveOnSignalGroupId" type="ArkSignalGroupId" required="true" />
+                    <Attribute name="signalModifierId" type="ArkSignalModifierId" required="true" />
+                    <Attribute name="fearPackageId" type="ArkSignalPackageId" required="true" />
+                    <Attribute name="burstFearRadius" type="float" required="true" />
+                    <Attribute name="dissolveDuration" type="float" required="true" />
+                    <Attribute name="shieldAttachmentPoint" type="string" required="true" />
+                    <Attribute name="shieldSurfaceMaterial" type="string" required="true" />
+                    <Attribute name="shieldRadius" type="float" required="true" />
+                    <Attribute name="shieldHeight" type="float" required="true" />
+                </Attributes>
+            </Node>
+            <Node name="ArkNpcGameEffect_ThermalAura">
+                <Attributes>
+                    <Attribute name="id" type="int32" required="true" readOnly="true" />
+                    <Attribute name="name" type="string" required="true" readOnly="true" />
+                    <Attribute name="auraPackageId" type="ArkSignalPackageId" required="true" />
+                    <Attribute name="auraInboundModifierId" type="ArkSignalModifierId" required="true" />
+                    <Attribute name="auraTickRate" type="float" required="true" />
+                    <Attribute name="auraRadius" type="float" required="true" />
+                    <Attribute name="characterEffectType" type="int32" required="true" />
+                    <Attribute name="defaultEffectRadius" type="float" required="true" />
+                </Attributes>
+            </Node>
+            <Node name="ArkNpcGameEffect_Underground">
+                <Attributes>
+                    <Attribute name="id" type="int32" required="true" readOnly="true" />
+                    <Attribute name="name" type="string" required="true" readOnly="true" />
+                    <Attribute name="undergroundColliderHeight" type="float" required="true" />
+                    <Attribute name="radius" type="float" required="true" />
+                    <Attribute name="signalModifierId" type="ArkSignalModifierId" required="true" />
+                    <Attribute name="pUndergroundSurfaceEffect" type="string" required="true" />
+                    <Attribute name="timeLiftPreventsBurrowing" type="float" required="true" />
+                    <Attribute name="distanceToAttackOutOfBurrow" type="float" required="true" />
+                    <Attribute name="emergeAoESignalPackageId" type="ArkSignalPackageId" required="true" />
+                    <Attribute name="emergeAoEDamageRadius" type="float" required="true" />
+                    <Attribute name="emergeMeleeDamagePackageId" type="ArkSignalPackageId" required="true" />
+                    <Attribute name="burrowedCameraShakeId" type="ArkCameraShakeId" required="true" />
+                </Attributes>
+            </Node>
+            <Node name="ArkNpcGameEffect_WeakPoint">
+                <Attributes>
+                    <Attribute name="id" type="int32" required="true" readOnly="true" />
+                    <Attribute name="name" type="string" required="true" readOnly="true" />
+                    <Attribute name="attachmentName" type="string" required="true" />
+                    <Attribute name="radius" type="float" required="true" />
+                    <Attribute name="signalModifierId" type="ArkSignalModifierId" required="true" />
                 </Attributes>
             </Node>
         </ChildNodes>

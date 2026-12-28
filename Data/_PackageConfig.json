@@ -12,10 +12,19 @@
     }
   },
 
+  "$mooncrash_artifacts": "Copied from the Mooncrash CMake build when --mooncrash-build-path is set.",
+  "mooncrash_artifacts": {
+    "Src/Chairloader/Dll": {
+      "Chairloader.dll": "Release/Mooncrash/Chairloader.dll",
+      "Chairloader.pdb": "Release/Mooncrash/Chairloader.pdb"
+    }
+  },
+
   "$file_list": "List of files to copy to the output archive",
   "file_list": [
     "Preditor/ActionSets.xml",
     "Preditor/ExtractList.xml",
+    "Preditor/ExtractListMooncrash.xml",
     "Preditor/KeyDbgLayout.xml",
     "Preditor/KeyMap.xml",
     "Preditor/Project.gitignore",
@@ -26,7 +35,9 @@
     "7za.exe",
     "chairloader_default.xml",
     "MergingLibrary.xml",
+    "MergingLibraryMooncrash",
     "patchChecksums.xml",
+    "patchChecksumsMooncrash.xml",
     "VariableLibrary.xml",
 
     "boost_json-vc145-mt-x64-1_90.dll",
@@ -44,6 +55,8 @@
     "lua.dll",
     "Preditor.exe",
     "Preditor.pdb",
+    "PreditorMooncrash.exe",
+    "PreditorMooncrash.pdb",
     "XmlTypeLibrary.xml",
     "XmlValidator.exe",
     "XmlValidator.pdb",

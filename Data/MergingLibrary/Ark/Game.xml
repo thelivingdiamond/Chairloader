@@ -222,6 +222,78 @@
                     </Node>
                 </ChildNodes>
             </Node>
+            <Node name="QualityTiers">
+                <Attributes />
+
+                <Collection type="dict">
+                    <PrimaryKey>
+                        <ChildAttribute name="Tier" />
+                    </PrimaryKey>
+                </Collection>
+
+                <ChildNodes>
+                    <Node name="Tier">
+                        <Attributes>
+                            <Attribute name="Tier" type="int32" required="true" readOnly="true" />
+                            <Attribute name="Name" type="string" required="true" />
+                            <Attribute name="Weight" type="int32" required="true" />
+                            <Attribute name="FabPlansRequired" type="int32" required="true" />
+                            <Attribute name="Label" type="string" />
+                        </Attributes>
+                    </Node>
+                </ChildNodes>
+            </Node>
+            <Node name="ChallengeMode">
+                <Attributes>
+                    <Attribute name="cryptoScoreMultiplier" type="float" required="true" />
+                    <Attribute name="timeScoreMultiplier" type="float" required="true" />
+                    <Attribute name="maxTimeForScoring" type="int32" required="true" />
+                    <Attribute name="doomClockProfile" type="string" required="true" />
+                </Attributes>
+
+                <Collection type="nodeDict" />
+
+                <ChildNodes>
+                    <Node name="RandomCryptoAmounts">
+                        <Attributes />
+
+                        <Patches>
+                            <AddChildIndex name="ch:index" />
+                        </Patches>
+
+                        <Collection type="array">
+                            <ChildIndexAttribute name="ch:index" />
+                        </Collection>
+
+                        <ChildNodes>
+                            <Node name="Amount">
+                                <Attributes>
+                                    <Attribute name="value" type="int32" required="true" />
+                                    <Attribute name="ch:index" type="int32" required="true" readOnly="true" generated="true" />
+                                </Attributes>
+                            </Node>
+                        </ChildNodes>
+                    </Node>
+                    <Node name="FabPlanBlackList">
+                        <Attributes />
+
+                        <Collection type="dict">
+                            <PrimaryKey>
+                                <ChildAttribute name="value" />
+                            </PrimaryKey>
+                        </Collection>
+
+                        <ChildNodes>
+                            <Node name="FabPlan">
+                                <Attributes>
+                                    <Attribute name="value" type="ArkUniqueId" required="true" readOnly="true" />
+                                </Attributes>
+                            </Node>
+                        </ChildNodes>
+                    </Node>
+                </ChildNodes>
+            </Node>
+
         </ChildNodes>
     </Node>
 </MergingPolicy>

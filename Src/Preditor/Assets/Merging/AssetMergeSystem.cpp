@@ -12,6 +12,14 @@
 //! Files that are stored in paks other than main patch.
 //! They must always be merged to overwrite ChairManager paks.
 constexpr const char* SEPARATE_PAK_FILES[] = {
+#ifdef MOONCRASH
+    "levels/campaign/whiplash/challengemodereadyroom/level",
+    "levels/campaign/whiplash/crater/level",
+    "levels/campaign/whiplash/crewannex/level",
+    "levels/campaign/whiplash/moonworks/level",
+    "levels/campaign/whiplash/satellite/level",
+    "levels/campaign/whiplash/transtarlabs/level",
+#else
     "levels/campaign/endgame/level",
     "levels/campaign/engineering/cargobay/level",
     "levels/campaign/engineering/lifesupport/level",
@@ -28,6 +36,7 @@ constexpr const char* SEPARATE_PAK_FILES[] = {
     "levels/campaign/research/simulationlabs/level",
     "levels/campaign/research/zerog_utilitytunnels/level",
     "levels/campaign/station/exterior/level",
+#endif
     "localization/english_xml",
 };
 
@@ -67,6 +76,14 @@ Assets::AssetMergeSystem::AssetMergeSystem()
         {
             throw std::runtime_error("Merging library missing");
         }
+
+#ifdef MOONCRASH
+        fs::path moonLibDir = gPreditor->pConfig->GetPreditorRoot() / "MergingLibraryMooncrash";
+        if (!fs::exists(moonLibDir))
+            throw std::runtime_error("Mooncrash merging library missing");
+        CryLog("[AssetMergeSystem] Using Mooncrash merging library overrides");
+        m_pMergingLibrary->OverrideFromDir(moonLibDir);
+#endif
     }
     catch (const std::exception& e)
     {

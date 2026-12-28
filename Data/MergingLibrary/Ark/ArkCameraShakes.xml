@@ -40,6 +40,7 @@
                             <Attribute name="HorizontalFrequency" type="float" required="true" />
                             <Attribute name="YawAmplitude" type="float" required="true" />
                             <Attribute name="forceFeedback" type="string" required="true" />
+                            <Attribute name="AffectsForceFeedbackIntensity" type="boolString" />
                         </Attributes>
                     </Node>
 

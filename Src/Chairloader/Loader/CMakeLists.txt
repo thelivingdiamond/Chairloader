@@ -24,7 +24,10 @@ set_target_properties(Chairloader.Loader PROPERTIES
 
 target_precompile_headers(Chairloader.Loader PRIVATE pch.h)
 
-cl_output_to_game_dir(Chairloader.Loader)
+# mswsock.dll is loaded by Prey.exe, never by the Whiplash tree.
+if(PREY_DLL_DIR)
+	cl_set_output_dir(Chairloader.Loader "${PREY_DLL_DIR}")
+endif()
 cl_set_debug_path(Chairloader.Loader)
 
 cl_version_info(Chairloader.Loader "mswsock.dll" "Chairloader Mod Loader Loader")

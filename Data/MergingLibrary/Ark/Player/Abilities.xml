@@ -36,6 +36,11 @@
                             <Attribute name="TutorialPC" type="string" />
                             <Attribute name="Tutorial" type="string" />
                             <Attribute name="TutorialImage" type="string" />
+                            <Attribute name="SignalKeyword" type="string" />
+                            <Attribute name="SignalId" type="ArkSignalId" />
+                            <Attribute name="PackageId" type="ArkSignalPackageId" />
+                            <Attribute name="IsInbound" type="boolString" />
+                            <Attribute name="SignalScale" type="float" />
                         </Attributes>
 
                         <Collection type="nodeDict" />

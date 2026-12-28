@@ -12,6 +12,7 @@
 #include <Chairloader/IPreditorToChair.h>
 #include "ImportantClass.h"
 #include "SavePathPatch.h"
+#include <Manager/GamePath.h>
 #include <mem.h>
 #include "Chairloader.h"
 #include <Chairloader/IChairVarManager.h>
@@ -488,6 +489,13 @@ void Chairloader::InitPaths()
 	{
 		auto fnReadFromCmdLineOrDefault = [](fs::path& outPath, const char* cmdArg, const char* defaultName)
 		{
+			// Prey.exe stays in the campaign binaries when Mooncrash is loaded from Whiplash.
+			wchar_t exePathBuf[MAX_PATH] = {};
+			DWORD exePathLen = GetModuleFileNameW(nullptr, exePathBuf, MAX_PATH);
+			fs::path gameRoot = fs::current_path();
+			if (exePathLen > 0 && exePathLen < MAX_PATH)
+				gameRoot = GamePath::ExePathToGamePath(fs::path(exePathBuf));
+
 			const ICmdLineArg* pArg = gEnv->pSystem->GetICmdLine()->FindArg(eCLAT_Pre, cmdArg);
 
 			if (pArg)
@@ -496,7 +504,7 @@ void Chairloader::InitPaths()
 				outPath = fs::u8path(pArg->GetValue());
 
 				if (outPath.is_relative())
-					outPath = fs::current_path() / outPath;
+					outPath = gameRoot / outPath;
 
 				if (!fs::exists(outPath) || !fs::is_directory(outPath))
 				{
@@ -511,7 +519,7 @@ void Chairloader::InitPaths()
 			else
 			{
 				// Use default path
-				outPath = fs::current_path() / fs::u8path(defaultName);
+				outPath = gameRoot / fs::u8path(defaultName);
 				fs::create_directories(outPath);
 			}
 		};

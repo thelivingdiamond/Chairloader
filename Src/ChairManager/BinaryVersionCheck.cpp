@@ -16,14 +16,38 @@
 #include <curlpp/Infos.hpp>
 #include "UpdateURL.h"
 
+namespace {
+
+//! Pick the DLL whose version should represent the install or the package.
+//! A missing Mooncrash DLL does not hide a valid Prey version.
+fs::path ChooseChairloaderVersionFile(const fs::path& preyFile, const fs::path& moonFile, bool considerMoon) {
+    if (!considerMoon)
+        return preyFile;
+
+    SemanticVersion preyVersion = VersionCheck::getBinaryVersion(preyFile);
+    SemanticVersion moonVersion = VersionCheck::getBinaryVersion(moonFile);
+    if (!moonVersion.valid() && fs::exists(moonFile))
+        return moonFile;
+    if (!preyVersion.valid() || !moonVersion.valid())
+        return preyFile;
+    if (preyVersion > moonVersion)
+        return moonFile;
+    return preyFile;
+}
+
+} // namespace
+
 SemanticVersion VersionCheck::getInstalledChairloaderVersion() {
-    auto szVersionFile = ChairManager::Get().GetGamePath() / ChairManager::Get().GetGamePathUtil().GetGameBinDir() / "Chairloader.dll";
-    return getBinaryVersion(szVersionFile);
+    auto& gamePath = ChairManager::Get().GetGamePathUtil();
+    fs::path preyFile = ChairManager::Get().GetGamePath() / gamePath.GetGameBinDir() / "Chairloader.dll";
+    fs::path moonFile = ChairManager::Get().GetGamePath() / gamePath.GetMooncrashBinDir() / "Chairloader.dll";
+    return getBinaryVersion(ChooseChairloaderVersionFile(preyFile, moonFile, gamePath.HasMooncrash()));
 }
 
 SemanticVersion VersionCheck::getPackagedChairloaderVersion() {
-    auto szVersionFile = fs::path("Release") / "Chairloader.dll";
-    return getBinaryVersion(szVersionFile);
+    fs::path preyFile = fs::path("Release") / "Chairloader.dll";
+    fs::path moonFile = fs::path("Release") / "Mooncrash" / "Chairloader.dll";
+    return getBinaryVersion(ChooseChairloaderVersionFile(preyFile, moonFile, fs::exists(moonFile)));
 }
 
 SemanticVersion VersionCheck::getBinaryVersion(fs::path szVersionFile) {
@@ -50,13 +74,16 @@ std::string VersionCheck::getBinaryVersionString(fs::path szVersionFile) {
 }
 
 std::string VersionCheck::getInstalledChairloaderVersionString() {
-    auto szVersionFile = ChairManager::Get().GetGamePath() / ChairManager::Get().GetGamePathUtil().GetGameBinDir() / "Chairloader.dll";
-    return getBinaryVersionString(szVersionFile);
+    auto& gamePath = ChairManager::Get().GetGamePathUtil();
+    fs::path preyFile = ChairManager::Get().GetGamePath() / gamePath.GetGameBinDir() / "Chairloader.dll";
+    fs::path moonFile = ChairManager::Get().GetGamePath() / gamePath.GetMooncrashBinDir() / "Chairloader.dll";
+    return getBinaryVersionString(ChooseChairloaderVersionFile(preyFile, moonFile, gamePath.HasMooncrash()));
 }
 
 std::string VersionCheck::getPackagedChairloaderVersionString() {
-    auto szVersionFile = fs::path("Release") / "Chairloader.dll";
-    return getBinaryVersionString(szVersionFile);
+    fs::path preyFile = fs::path("Release") / "Chairloader.dll";
+    fs::path moonFile = fs::path("Release") / "Mooncrash" / "Chairloader.dll";
+    return getBinaryVersionString(ChooseChairloaderVersionFile(preyFile, moonFile, fs::exists(moonFile)));
 }
 
 std::pair<std::string, std::string> VersionCheck::fetchLatestVersion(std::string_view etag) {

@@ -38,6 +38,8 @@
                             
                             <Attribute name="Delay" type="float" />
                             <Attribute name="BodyPC" type="string" />
+                            <Attribute name="EscapeNotice" type="boolString" />
+                            <Attribute name="AutoCollect" type="boolString" />
                         </Attributes>
                     </Node>
 
@@ -58,6 +60,19 @@
                             <Attribute name="AudioTrigger" type="string" />
                         </Attributes>
                     </Node>
+
+                    <Node name="ArkReadyRoomTutorial">
+                        <Attributes>
+                            <Attribute name="ID" type="ArkTutorialIdDef" required="true" readOnly="true" />
+                            <Attribute name="Name" type="string" required="true" readOnly="true" />
+                            <Attribute name="Cooldown" type="float" required="true" />
+                            <Attribute name="Body" type="string" required="true" />
+                            <Attribute name="Title" type="string" required="true" />
+                            <Attribute name="AudioTrigger" type="string" required="true" />
+                            <Attribute name="Position" type="int32" required="true" />
+                        </Attributes>
+                    </Node>
+
 
                     <Node name="ArkNagTutorial">
                         <Attributes>

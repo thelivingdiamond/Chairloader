@@ -1,3 +1,4 @@
+#include <algorithm>
 #include <Chairloader/Private/XmlUtils.h>
 #include <ChairMerger/MergingLibrary3.h>
 
@@ -53,6 +54,55 @@ void MergingLibrary3::LoadFromDir(const fs::path& path)
 
         fs::path relPath = dirEnt.path().lexically_relative(path);
         AddFile(dirEnt.path(), relPath);
+    }
+}
+
+void MergingLibrary3::OverrideFromDir(const fs::path& path)
+{
+    CheckFileExists(path);
+
+    if (!fs::is_directory(path))
+        throw std::logic_error(fmt::format("Not a directory: {}", path.u8string()));
+
+    for (const fs::directory_entry& dirEnt : fs::recursive_directory_iterator(path))
+    {
+        if (dirEnt.is_directory())
+            continue;
+
+        fs::path relPath = dirEnt.path().lexically_relative(path);
+        CheckPathRelative(relPath);
+        auto [document, errorStack] = XmlUtils::LoadDocumentWithStack(dirEnt.path());
+        RemovePolicy(relPath);
+        AddNode(document.first_child(), errorStack, relPath);
+    }
+}
+
+void MergingLibrary3::RemovePolicy(const fs::path& relPath)
+{
+    std::string fileNorm = NormalizePath(relPath.u8string());
+    m_FileMergingPolicy.erase(fileNorm);
+
+    std::string dirNorm = NormalizePath(relPath.parent_path().u8string());
+    auto dirIt = m_DirMergingPolicy.find(dirNorm);
+    if (dirIt != m_DirMergingPolicy.end())
+    {
+        auto& policyList = dirIt->second;
+        policyList.erase(
+            std::remove_if(policyList.begin(), policyList.end(), [&](const FileMergingPolicy3Ptr& existing)
+            {
+                return NormalizePath(existing->GetRelPath().u8string()) == fileNorm;
+            }),
+            policyList.end());
+        if (policyList.empty())
+            m_DirMergingPolicy.erase(dirIt);
+    }
+
+    for (auto pathIt = m_PathMap.begin(); pathIt != m_PathMap.end();)
+    {
+        if (NormalizePath(pathIt->first.u8string()) == fileNorm)
+            pathIt = m_PathMap.erase(pathIt);
+        else
+            ++pathIt;
     }
 }
 

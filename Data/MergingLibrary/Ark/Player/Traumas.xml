@@ -27,11 +27,13 @@
                             <Attribute name="RemoveSignal" type="ArkSignalId" allowEmpty="true" />
                             <Attribute name="Duration" type="float" required="true" />
                             <Attribute name="Label" type="string" required="true" />
-                            <Attribute name="HowToRemove" type="string" required="true" />
+                            <Attribute name="HowToRemove" type="string" />
+                            <Attribute name="RepeatSFX" type="string" />
                             <Attribute name="SuitVO" type="ArkConversationId" />
                             <Attribute name="AccumulateSignal" type="ArkSignalId" />
                             <Attribute name="DoesStack" type="boolString" required="true" />
-                            <Attribute name="RemoveOnDrain" type="boolString" required="true" />
+                            <Attribute name="RemoveOnDrain" type="boolString" />
+                            <Attribute name="RepeatPostEffect" type="ArkPostEffectId" />
                             <Attribute name="MaxAccumulation" type="float" required="true" />
                             <Attribute name="PlayerMaterial" type="string" />
                             <Attribute name="PlayerMaterialPriority" type="int32" />
@@ -50,6 +52,24 @@
                         <Collection type="nodeDict" />
 
                         <ChildNodes>
+                            <Node name="PlayerMaterials">
+                                <Attributes />
+                                <Collection type="dict" allowDuplicates="true">
+                                    <PrimaryKey>
+                                        <ChildAttribute name="PlayableCharacter" />
+                                    </PrimaryKey>
+                                </Collection>
+                                <ChildNodes>
+                                    <Node name="ArkTraumaMaterial">
+                                        <Attributes>
+                                            <Attribute name="PlayableCharacter" type="ArkUniqueId" required="true" readOnly="true" />
+                                            <Attribute name="MaterialName" type="string" required="true" />
+                                        </Attributes>
+                                    </Node>
+                                </ChildNodes>
+                            </Node>
+
+
                             <Node name="Phases">
                                 <Attributes />
 
@@ -65,8 +85,9 @@
                                     <Node name="ArkTraumaPhase">
                                         <Attributes>
                                             <Attribute name="DamageThreshold" type="float" required="true" />
-                                            <Attribute name="Description" type="string" required="true" allowEmpty="true" />
+                                            <Attribute name="Description" type="string" allowEmpty="true" />
                                             <Attribute name="HudIcon" type="string" />
+                                            <Attribute name="RemoveOnDrain" type="boolString" />
                                             <Attribute name="ch:index" type="int32" required="true" readOnly="true" generated="true" />
                                         </Attributes>
 

@@ -19,9 +19,9 @@ static void EarlyFatalError(std::string_view format, const Args& ...args)
 
 void SavePathPatch::ApplyPatch()
 {
-    if (GetModuleHandleA("Preditor.exe"))
+    if (GetModuleHandleA("Preditor.exe") || GetModuleHandleA("PreditorMooncrash.exe"))
     {
-        // Ignore Preditor. It's EXE is located in a different place.
+        // Ignore Preditor. Its EXE is located in a different place.
         // It overrides the save path anyway.
         return;
     }
@@ -34,9 +34,9 @@ void SavePathPatch::ApplyPatch()
     // Set game path
     GamePath gamePath;
     std::string gamePathError;
-    if (!gamePath.ValidateExePath(exePath))
+    if (!gamePath.ValidateExePath(exePath, &gamePathError))
         EarlyFatalError("Failed to detect game platform.\nEXE path validation failed: {}", gamePathError);
-    if (!gamePath.TrySetGamePath(GamePath::ExePathToGamePath(exePath)))
+    if (!gamePath.TrySetGamePath(GamePath::ExePathToGamePath(exePath), &gamePathError))
         EarlyFatalError("Failed to detect game platform.\nSet game path failed: {}", gamePathError);
 
     // Decide whether to patch

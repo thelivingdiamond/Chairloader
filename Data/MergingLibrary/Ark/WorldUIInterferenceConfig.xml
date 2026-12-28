@@ -45,6 +45,23 @@
                     </Node>
                 </ChildNodes>
             </Node>
+            <Node name="KeyWorldUIBroken">
+                <Attributes />
+                <Collection type="dict">
+                    <PrimaryKey>
+                        <ChildAttribute name="paramName" />
+                    </PrimaryKey>
+                </Collection>
+                <ChildNodes>
+                    <Node name="MaterialParam">
+                        <Attributes>
+                            <Attribute name="paramName" type="string" required="true" readOnly="true" />
+                            <Attribute name="paramValue" type="float" required="true" />
+                        </Attributes>
+                    </Node>
+                </ChildNodes>
+            </Node>
+
         </ChildNodes>
     </Node>
 </MergingPolicy>

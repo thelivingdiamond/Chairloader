@@ -6,11 +6,16 @@
 #include "PreyFilesPatchTask.h"
 
 //! This must be incremented when merging policy updates or PreyFilePatcher is changed.
-constexpr int FILE_PATCH_VERSION = 1;
+constexpr int FILE_PATCH_VERSION = 2;
 
-bool PreyFilesPatchTask::IsPatchingRequired()
+PreyFilesPatchTask::PreyFilesPatchTask(bool mooncrash)
+    : m_Mooncrash(mooncrash)
 {
-    fs::path path = fs::current_path() / "PreyFiles" / PREDITOR_FILES_EXTRACTED;
+}
+
+bool PreyFilesPatchTask::IsPatchingRequired(bool mooncrash)
+{
+    fs::path path = fs::current_path() / (mooncrash ? "PreyFilesMooncrash" : "PreyFiles") / PREDITOR_FILES_EXTRACTED;
     pugi::xml_document doc;
 
     if (!doc.load_file(path.c_str()))
@@ -24,7 +29,7 @@ void PreyFilesPatchTask::RunTask()
 {
     progressCallback("Preparing...", 0.0f);
 
-    fs::path preyFilesPath = fs::absolute("PreyFiles");
+    fs::path preyFilesPath = fs::absolute(m_Mooncrash ? "PreyFilesMooncrash" : "PreyFiles");
     fs::path mergingLibPath = fs::absolute("MergingLibrary");
     fs::path xmlTypesPath = fs::absolute("XmlTypeLibrary.xml");
 
@@ -52,6 +57,15 @@ void PreyFilesPatchTask::RunTask()
     else
     {
         throw std::runtime_error("Merging library missing");
+    }
+
+    if (m_Mooncrash)
+    {
+        fs::path moonLibDir = fs::current_path() / "MergingLibraryMooncrash";
+        if (!fs::exists(moonLibDir))
+            throw std::runtime_error("Mooncrash merging library missing");
+        logCallback("Using Mooncrash merging library overrides");
+        mergingLibrary.OverrideFromDir(moonLibDir);
     }
 
     // Load patch metadata

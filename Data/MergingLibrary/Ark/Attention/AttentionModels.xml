@@ -94,6 +94,38 @@
                                             </Node>
                                         </ChildNodes>
                                     </Node>
+                                    <Node name="BlindInfo">
+                                        <Attributes>
+                                            <Attribute name="allowKnownMaxLevelRadius" type="float" required="true" />
+                                            <Attribute name="bUseSeismicIgnoreList" type="boolString" />
+                                            <Attribute name="seismicIgnoreTimeSeconds" type="float" />
+                                            <Attribute name="nonDangerNoiseIgnoreTimeSeconds" type="float" />
+                                            <Attribute name="seismicIgnoreAfterDamageTime" type="float" />
+                                        </Attributes>
+                                    </Node>
+
+                                </ChildNodes>
+                            </Node>
+
+                            <Node name="Seismic">
+                                <Attributes />
+                                <Collection type="nodeDict" />
+                                <ChildNodes>
+                                    <Node name="AttentionIncrease">
+                                        <Attributes>
+                                            <Attribute name="gain" type="float" required="true" />
+                                            <Attribute name="minimumAttentionLevel" type="int32" required="true" />
+                                        </Attributes>
+                                    </Node>
+                                    <Node name="BlindInfo">
+                                        <Attributes>
+                                            <Attribute name="allowKnownMaxLevelRadius" type="float" required="true" />
+                                            <Attribute name="bUseSeismicIgnoreList" type="boolString" />
+                                            <Attribute name="seismicIgnoreTimeSeconds" type="float" />
+                                            <Attribute name="nonDangerNoiseIgnoreTimeSeconds" type="float" />
+                                            <Attribute name="seismicIgnoreAfterDamageTime" type="float" />
+                                        </Attributes>
+                                    </Node>
                                 </ChildNodes>
                             </Node>
 

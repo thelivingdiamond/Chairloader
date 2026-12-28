@@ -107,7 +107,8 @@ void PreditorApp::ParseCommandLine()
         desc.add_options()
             ("extract", "Extract game files")
             ("game-path", po::value<std::string>(), "path to the game root directory")
-            ("output-path", po::value<std::string>(), "path to the output directory");
+            ("output-path", po::value<std::string>(), "path to the output directory")
+            ("mooncrash", "extract Mooncrash (Whiplash) files");
 
         po::variables_map vm;
         po::store(po::parse_command_line(argv.size(), argv.data(), desc), vm);
@@ -121,6 +122,11 @@ void PreditorApp::ParseCommandLine()
 
             m_pExtractionOptions->gamePath = fs::absolute(m_pExtractionOptions->gamePath);
             m_pExtractionOptions->outputPath = fs::absolute(m_pExtractionOptions->outputPath);
+#ifdef MOONCRASH
+            m_pExtractionOptions->mooncrash = true;
+#endif
+            if (vm.count("mooncrash"))
+                m_pExtractionOptions->mooncrash = true;
 
             fs::create_directories(m_pExtractionOptions->outputPath);
         }

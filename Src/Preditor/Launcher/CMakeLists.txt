@@ -45,9 +45,14 @@ target_link_libraries(Preditor.Launcher
 	libzippp::libzippp
 )
 
-set_target_properties(Preditor.Launcher PROPERTIES OUTPUT_NAME "Preditor")
-
-cl_output_to_data(Preditor.Launcher)
-cl_version_info(Preditor.Launcher "Preditor.exe" "Preditor")
+if(PREY_MOONCRASH)
+	set_target_properties(Preditor.Launcher PROPERTIES OUTPUT_NAME "PreditorMooncrash")
+	cl_output_to_data(Preditor.Launcher)
+	cl_version_info(Preditor.Launcher "PreditorMooncrash.exe" "Preditor Mooncrash")
+else()
+	set_target_properties(Preditor.Launcher PROPERTIES OUTPUT_NAME "Preditor")
+	cl_output_to_data(Preditor.Launcher)
+	cl_version_info(Preditor.Launcher "Preditor.exe" "Preditor")
+endif()
 
 source_group(TREE ${CMAKE_CURRENT_SOURCE_DIR} FILES ${SOURCE_FILES})

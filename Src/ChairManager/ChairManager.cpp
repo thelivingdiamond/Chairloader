@@ -214,19 +214,42 @@ void ChairManager::LoadModManagerConfig()
     log(severityLevel::info, "ChairManager Config File Loaded");
 }
 
+void ChairManager::RefreshGameVersions()
+{
+    m_pGameVersion = std::make_unique<GameVersion>();
+    if (GetGamePathUtil().HasMooncrash())
+        m_pMooncrashGameVersion = std::make_unique<GameVersion>(GamePath::GameFlavor::Mooncrash);
+    else
+        m_pMooncrashGameVersion.reset();
+}
+
 void ChairManager::SetGamePath(const fs::path& path)
 {
-    CRY_ASSERT(path.empty() || ChairManager::Get().GetGamePathUtil().ValidateGamePath(path));
+    fs::path gameRoot = path.empty() ? path : GamePath::ResolveGameRoot(path);
+    CRY_ASSERT(gameRoot.empty() || GamePath::ValidateGamePath(gameRoot));
 
-    m_GamePath.SetGamePath(path);
+    m_GamePath.SetGamePath(gameRoot);
+    if (!gameRoot.empty())
+    {
+        try
+        {
+            m_GamePath.EnsureMooncrashAssetLinks();
+        }
+        catch (const std::exception& e)
+        {
+            log(severityLevel::error, "Failed to link Mooncrash assets: %s", e.what());
+        }
+    }
+    if (initialized)
+        RefreshGameVersions();
     pugi::xml_node cfg = ChairManagerConfigFile.first_child();
 
     if (!path.empty())
     {
         if (cfg.child("PreyPath"))
-            cfg.child("PreyPath").text().set(path.u8string().c_str());
+            cfg.child("PreyPath").text().set(gameRoot.u8string().c_str());
         else
-            cfg.append_child("PreyPath").text().set(path.u8string().c_str());
+            cfg.append_child("PreyPath").text().set(gameRoot.u8string().c_str());
     }
     else
     {
@@ -246,6 +269,7 @@ void ChairManager::OnInstallWizardFinished()
     log(severityLevel::info, "Install wizard has finished");
     CRY_ASSERT(m_pInstallWizard);
     m_pInstallWizard.reset();
+    RefreshGameVersions();
 
     log(severityLevel::info, "Chairloader version %s installed, %s is packaged with this installer",
         VersionCheck::getInstalledChairloaderVersion().String(),
@@ -257,6 +281,8 @@ void ChairManager::OnInstallWizardFinished()
 void ChairManager::DrawMainWindow(bool* pbIsOpen)
 {
     m_pGameVersion->Update();
+    if (m_pMooncrashGameVersion)
+        m_pMooncrashGameVersion->Update();
 
     ImGuiWindowFlags windowFlags =
         ImGuiWindowFlags_NoSavedSettings |
@@ -679,6 +705,13 @@ void ChairManager::DrawModList() {
             ImGui::SameLine();
             ImGuiUtils::HelpMarker("Merge, patch, and copy the files to the game directory.");
 
+            if (GetGamePathUtil().HasMooncrash()) {
+                int flavor = m_DeployFlavor == GamePath::GameFlavor::Mooncrash ? 1 : 0;
+                ImGui::RadioButton("Deploy to Prey", &flavor, 0);
+                ImGui::RadioButton("Deploy to Mooncrash", &flavor, 1);
+                m_DeployFlavor = flavor == 1 ? GamePath::GameFlavor::Mooncrash : GamePath::GameFlavor::Prey;
+            }
+
             ImGui::Separator();
 
             if (ImGui::Button("Install Mod From File")) {
@@ -695,6 +728,12 @@ void ChairManager::DrawModList() {
 
             if (ImGui::Button("Launch Prey")) {
                 launchGame();
+            }
+
+            if (GetGamePathUtil().HasMooncrash()) {
+                if (ImGui::Button("Launch Mooncrash")) {
+                    launchGame(true);
+                }
             }
         }
         if (ImGui::BeginPopupContextWindow("Launch Options")) {
@@ -755,6 +794,12 @@ void ChairManager::DrawDLLSettings() {
         m_pGameVersion->ShowInstalledVersion();
         ImGui::PopID();
 
+        if (m_pMooncrashGameVersion) {
+            ImGui::PushID("MooncrashVersion");
+            m_pMooncrashGameVersion->ShowInstalledVersion();
+            ImGui::PopID();
+        }
+
         ImGui::BeginDisabled(m_pXmlPatchDialog != nullptr);
         if (ImGui::Button("Force-refresh base patches"))
         {
@@ -806,6 +851,16 @@ void ChairManager::DrawAssetView() {
                         ImGui::Text("Base Assets");
                         ImGui::Separator();
                         TreeNodeWalkDirectory("", "Prey Files", XMLFile::XMLType::BaseGame);
+                    }
+                    ImGui::EndChild();
+                    ImGui::EndTabItem();
+                }
+
+                if (GetGamePathUtil().HasMooncrash() && ImGui::BeginTabItem("Mooncrash Assets")) {
+                    if (ImGui::BeginChild("Mooncrash Assets", ImVec2(0, 0), true)) {
+                        ImGui::Text("Mooncrash Assets");
+                        ImGui::Separator();
+                        TreeNodeWalkDirectory("", "Prey Files Mooncrash", XMLFile::XMLType::BaseGameMooncrash);
                     }
                     ImGui::EndChild();
                     ImGui::EndTabItem();
@@ -1445,13 +1500,16 @@ bool ChairManager::TreeNodeWalkDirectory(fs::path relativePath, std::string modN
         case XMLFile::XMLType::BaseGame:
             path = fs::path("PreyFiles") / relativePath;
             break;
+        case XMLFile::XMLType::BaseGameMooncrash:
+            path = fs::path("PreyFilesMooncrash") / relativePath;
+            break;
         default:
             break;
     }
     if (is_directory(path)) {
         std::string nodeName;
         if(relativePath.empty()){
-            if(type == XMLFile::XMLType::BaseGame){
+            if(type == XMLFile::XMLType::BaseGame || type == XMLFile::XMLType::BaseGameMooncrash){
                 treeFlags = ImGuiTreeNodeFlags_DefaultOpen;
             }
             nodeName = modName;
@@ -1470,6 +1528,9 @@ bool ChairManager::TreeNodeWalkDirectory(fs::path relativePath, std::string modN
                         break;
                     case XMLFile::XMLType::BaseGame:
                         childRelativePath = childPath.path().wstring().substr((fs::path("PreyFiles")).wstring().length() + 1, childPath.path().wstring().length());
+                        break;
+                    case XMLFile::XMLType::BaseGameMooncrash:
+                        childRelativePath = childPath.path().wstring().substr((fs::path("PreyFilesMooncrash")).wstring().length() + 1, childPath.path().wstring().length());
                         break;
                     default:
                         break;
@@ -1496,6 +1557,9 @@ bool ChairManager::TreeNodeWalkDirectory(fs::path relativePath, std::string modN
                 break;
             case XMLFile::XMLType::BaseGame:
                 childRelativePath = path.wstring().substr((fs::path("PreyFiles")).wstring().length() + 1, path.wstring().length());
+                break;
+            case XMLFile::XMLType::BaseGameMooncrash:
+                childRelativePath = path.wstring().substr((fs::path("PreyFilesMooncrash")).wstring().length() + 1, path.wstring().length());
                 break;
             default:
                 break;
@@ -1955,7 +2019,7 @@ void ChairManager::Init() {
     for(auto & mod: ModList){
         ModNameToDisplayName.insert(std::pair(mod.modName, mod.displayName));
     }
-    m_pGameVersion = std::make_unique<GameVersion>();
+    RefreshGameVersions();
     m_ConfigManager.init(this);
     initialized = true;
 }
@@ -2054,6 +2118,11 @@ void ChairManager::DrawDebug() {
             ImGui::Text("GAME DLL: %s", GetGamePathUtil().GetGameDllPath());
             ImGui::Text("GAME PDB: %s", GetGamePathUtil().GetGameDllPDBPath());
             ImGui::Text("GAME BACKUP: %s", GetGamePathUtil().GetGameDllBackupPath());
+            ImGui::Text("MOONCRASH: %s", GetGamePathUtil().HasMooncrash() ? "yes" : "no");
+            if (GetGamePathUtil().HasMooncrash()) {
+                ImGui::Text("MOONCRASH BIN: %s", GetGamePathUtil().GetMooncrashBinDir());
+                ImGui::Text("MOONCRASH DLL: %s", GetGamePathUtil().GetMooncrashDllPath());
+            }
         }
         ImGui::EndTabItem();
 
@@ -2073,6 +2142,10 @@ void ChairManager::DrawDebug() {
                     fs::copy("PreyFiles/Levels", "Output/Levels", fs::copy_options::recursive);
                     fs::create_directories("./LevelOutput/Levels");
                     fs::copy("./Output/Levels", "./LevelOutput/Levels", fs::copy_options::recursive);
+                    if (GetGamePathUtil().HasMooncrash() && fs::exists("PreyFilesMooncrash/Levels")) {
+                        fs::create_directories("./LevelOutput/Mooncrash/Levels");
+                        fs::copy("PreyFilesMooncrash/Levels", "./LevelOutput/Mooncrash/Levels", fs::copy_options::recursive);
+                    }
                 } catch (const fs::filesystem_error &e){
                     log(severityLevel::error, "Failed to copy level files to output dir: %s", e.what());
                 }
@@ -2219,7 +2292,7 @@ void ChairManager::DrawDeployScreen(bool *pbIsOpen) {
     }
 }
 
-std::unique_ptr<ChairMerger> ChairManager::CreateChairMerger(bool forInstallWizard, ILogger* pLogger)
+std::unique_ptr<ChairMerger> ChairManager::CreateChairMerger(bool forInstallWizard, ILogger* pLogger, bool mooncrash)
 {
     fs::path chairManagerDir = fs::current_path();
     std::vector<ChairMerger::Mod> modsForMerging;
@@ -2268,10 +2341,13 @@ std::unique_ptr<ChairMerger> ChairManager::CreateChairMerger(bool forInstallWiza
 
     std::unique_ptr<ChairMerger> pMerger = std::make_unique<ChairMerger>(
         chairManagerDir,
-        chairManagerDir / "PreyFiles",
-        chairManagerDir / RUNTIME_DATA_DIR / "TempMerger",
+        chairManagerDir / (mooncrash ? "PreyFilesMooncrash" : "PreyFiles"),
+        chairManagerDir / RUNTIME_DATA_DIR / (mooncrash ? "TempMergerMooncrash" : "TempMerger"),
         GetGamePath(),
-        pLogger ? pLogger : this
+        pLogger ? pLogger : this,
+        GetGamePathUtil().GetContentRoot(mooncrash ? GamePath::GameFlavor::Mooncrash : GamePath::GameFlavor::Prey),
+        mooncrash ? "patchChecksumsMooncrash.xml" : "patchChecksums.xml",
+        mooncrash
     );
 
     pMerger->SetMods(std::move(modsForMerging));
@@ -2298,7 +2374,7 @@ void ChairManager::RunAsyncDeploy() {
     }
 
     m_pMergerTask = std::make_unique<MergerTask>();
-    m_pMergerTask->pMerger = CreateChairMerger(false);
+    m_pMergerTask->pMerger = CreateChairMerger(false, nullptr, m_DeployFlavor == GamePath::GameFlavor::Mooncrash);
     m_pMergerTask->future = m_pMergerTask->pMerger->DeployAsync();
 }
 
@@ -2458,7 +2534,7 @@ void ChairManager::SetGamePathFromWizard(const fs::path& gamePath)
     saveModManagerConfigFile();
 }
 
-bool ChairManager::DeployForInstallWizard(const DeployLogCallback& logFunc, std::string& errorMessage) {
+bool ChairManager::DeployForInstallWizard(const DeployLogCallback& logFunc, std::string& errorMessage, bool mooncrash) {
     // This is called from a worker thread.
     class CallbackLogger : public ILogger
     {
@@ -2488,14 +2564,14 @@ bool ChairManager::DeployForInstallWizard(const DeployLogCallback& logFunc, std:
     };
 
     CallbackLogger logger(logFunc);
-    std::unique_ptr<ChairMerger> pMerger = CreateChairMerger(true, &logger);
+    std::unique_ptr<ChairMerger> pMerger = CreateChairMerger(true, &logger, mooncrash);
     pMerger->Deploy();
     errorMessage = pMerger->GetDeployFailedMessage();
     return !pMerger->DeployFailed();
 }
 
-void ChairManager::launchGame() {
-    log(severityLevel::info, "Launching game");
+void ChairManager::launchGame(bool mooncrash) {
+    log(severityLevel::info, mooncrash ? "Launching Mooncrash" : "Launching game");
 
     // Collect arguments
     std::vector<std::wstring> args;
@@ -2517,6 +2593,25 @@ void ChairManager::launchGame() {
     }
     if (m_bNoVid) {
         args.push_back(L"-novid");
+    }
+    if (mooncrash) {
+        try
+        {
+            GetGamePathUtil().EnsureMooncrashAssetLinks();
+        }
+        catch (const std::exception& e)
+        {
+            overlayLog(severityLevel::error, "Failed to link Mooncrash assets: %s", e.what());
+            return;
+        }
+
+        if (!fs::is_directory(GetGamePath() / "Whiplash" / "GameSDK"))
+        {
+            overlayLog(severityLevel::error, "Mooncrash GameSDK was not found under Whiplash");
+            return;
+        }
+
+        args.push_back(L"-loadFrom=Whiplash");
     }
 
     // Assemble command line

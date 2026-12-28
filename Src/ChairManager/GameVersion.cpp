@@ -100,11 +100,20 @@ std::vector<uint8_t> ReadFile(const fs::path& path)
 
 }
 
-GameVersion::GameVersion()
+GameVersion::GameVersion(GamePath::GameFlavor flavor)
+	: m_Flavor(flavor)
 {
 	LoadKnownVersions();
-	StartAsyncTasks();
-	m_bHasBackup = fs::exists(ChairManager::Get().GetGamePath() / ChairManager::Get().GetGamePathUtil().GetGameDllBackupPath());
+	if (m_Flavor == GamePath::GameFlavor::Mooncrash && !ChairManager::Get().GetGamePathUtil().HasMooncrash())
+	{
+		m_State = State::Ready;
+		m_Result = Result::Supported;
+	}
+	else
+	{
+		StartAsyncTasks();
+	}
+	m_bHasBackup = fs::exists(ChairManager::Get().GetGamePath() / ChairManager::Get().GetGamePathUtil().GetGameDllBackupPath(m_Flavor));
 }
 
 GameVersion::~GameVersion()
@@ -169,11 +178,11 @@ GameVersion::Result GameVersion::ShowInstalledVersion(bool showBtns)
 	if (m_pInstalledVersion)
 	{
 		std::string ver = m_pInstalledVersion->type + "-" + m_pInstalledVersion->releaseDate;
-		ImGui::Text("Game Version: %s", ver.c_str());
+		ImGui::Text("%s Version: %s", m_Flavor == GamePath::GameFlavor::Mooncrash ? "Mooncrash" : "Prey", ver.c_str());
 	}
 	else
 	{
-		ImGui::Text("Game Version: Unknown");
+		ImGui::Text("%s Version: Unknown", m_Flavor == GamePath::GameFlavor::Mooncrash ? "Mooncrash" : "Prey");
 	}
 
 	switch (m_Result)
@@ -220,7 +229,8 @@ void GameVersion::LoadKnownVersions()
 {
 	assert(m_KnownVersions.empty()); // Hash task may be running
 
-	fs::path xmlPath = fs::current_path() / VERSIONS_PATH / XML_NAME;
+	const char* xmlName = m_Flavor == GamePath::GameFlavor::Mooncrash ? MOONCRASH_XML_NAME : XML_NAME;
+	fs::path xmlPath = fs::current_path() / VERSIONS_PATH / xmlName;
 	pugi::xml_document xml;
 	pugi::xml_parse_result result = xml.load_file(xmlPath.c_str());
 
@@ -257,6 +267,13 @@ void GameVersion::LoadKnownVersions()
 
 void GameVersion::StartAsyncTasks()
 {
+	if (m_Flavor == GamePath::GameFlavor::Mooncrash && !ChairManager::Get().GetGamePathUtil().HasMooncrash())
+	{
+		m_State = State::Ready;
+		m_Result = Result::Supported;
+		return;
+	}
+
 	m_State = State::WaitTasks;
 	m_Result = Result::Loading;
 	m_HashGameTaskFuture = std::async(std::launch::async, [&]() { return HashGameTask(); });
@@ -329,8 +346,8 @@ void GameVersion::PatchTheGame() const
 		throw std::runtime_error("Diff file \"" + diffFileName + "\" not found");
 
 	// Make a backup of PreyDll.dll
-	fs::path dllPath = ChairManager::Get().GetGamePath() / ChairManager::Get().GetGamePathUtil().GetGameDllPath();
-	fs::path backupFilePath = ChairManager::Get().GetGamePath() / ChairManager::Get().GetGamePathUtil().GetGameDllBackupPath();
+	fs::path dllPath = ChairManager::Get().GetGamePath() / ChairManager::Get().GetGamePathUtil().GetGameDllPath(m_Flavor);
+	fs::path backupFilePath = ChairManager::Get().GetGamePath() / ChairManager::Get().GetGamePathUtil().GetGameDllBackupPath(m_Flavor);
 	fs::copy_file(dllPath, backupFilePath, fs::copy_options::overwrite_existing);
 
 	// Decompress diff file
@@ -356,8 +373,8 @@ void GameVersion::RestoreBackup()
 {
 	try
 	{
-		fs::path dllPath = ChairManager::Get().GetGamePath() / ChairManager::Get().GetGamePathUtil().GetGameDllPath();
-		fs::path backupFilePath = ChairManager::Get().GetGamePath() / ChairManager::Get().GetGamePathUtil().GetGameDllBackupPath();
+		fs::path dllPath = ChairManager::Get().GetGamePath() / ChairManager::Get().GetGamePathUtil().GetGameDllPath(m_Flavor);
+		fs::path backupFilePath = ChairManager::Get().GetGamePath() / ChairManager::Get().GetGamePathUtil().GetGameDllBackupPath(m_Flavor);
 
 		if (!fs::exists(backupFilePath))
 			throw std::runtime_error("Backup file no longer exists");
@@ -377,10 +394,10 @@ GameVersion::HashGameResult GameVersion::HashGameTask()
 	HashGameResult result;
 
 	// Open the game dll
-	fs::path dllPath = ChairManager::Get().GetGamePath() / ChairManager::Get().GetGamePathUtil().GetGameDllPath();
+	fs::path dllPath = ChairManager::Get().GetGamePath() / ChairManager::Get().GetGamePathUtil().GetGameDllPath(m_Flavor);
 
 	if (!fs::exists(dllPath))
-		throw std::runtime_error("PreyDll.dll is missing");
+		throw std::runtime_error(m_Flavor == GamePath::GameFlavor::Mooncrash ? "Mooncrash PreyDll.dll is missing" : "PreyDll.dll is missing");
 
 	std::ifstream dllFile;
 	dllFile.exceptions(std::ios::failbit | std::ios::badbit);

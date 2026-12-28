@@ -71,7 +71,8 @@ public:
     }
 
     void SetGamePathFromWizard(const fs::path& gamePath);
-    bool DeployForInstallWizard(const DeployLogCallback& logFunc, std::string& errorMessage);
+    void RefreshGameVersions();
+    bool DeployForInstallWizard(const DeployLogCallback& logFunc, std::string& errorMessage, bool mooncrash = false);
 
     GamePath& GetGamePathUtil(){ return m_GamePath; }
 
@@ -152,6 +153,8 @@ private:
 
     /* Draw Functions */
     std::unique_ptr<GameVersion> m_pGameVersion;
+    std::unique_ptr<GameVersion> m_pMooncrashGameVersion;
+    GamePath::GameFlavor m_DeployFlavor = GamePath::GameFlavor::Prey;
     void DrawMainWindow(bool* pbIsOpen);
     void DrawModList();
     void DrawDLLSettings();
@@ -190,6 +193,7 @@ private:
             Registered,
             Legacy,
             BaseGame,
+            BaseGameMooncrash,
         };
         fs::path path;
         fs::path relativePath;
@@ -318,12 +322,12 @@ private:
         m_bTrainer = false,
         m_bNoVid = false,
         m_bNoRandom = false;
-    void launchGame();
+    void launchGame(bool mooncrash = false);
 
     void removeStartupCinematics();
     void restoreStartupCinematics();
 
-    std::unique_ptr<ChairMerger> CreateChairMerger(bool forInstallWizard, ILogger* pLogger = nullptr);
+    std::unique_ptr<ChairMerger> CreateChairMerger(bool forInstallWizard, ILogger* pLogger = nullptr, bool mooncrash = false);
     void RunAsyncDeploy();
 
     //! Opens the file select dialog for mod installation.

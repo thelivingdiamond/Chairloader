@@ -28,6 +28,7 @@
                             <Attribute name="Name" type="string" required="true" readOnly="true" />
                             <Attribute name="Debug" type="boolString" required="true" />
                             <Attribute name="IgnoreNpcFacingCheck" type="boolString" required="true" />
+                            <Attribute name="AbilityContextId" type="string" allowEmpty="true" />
                             <Attribute name="OnUseCooldown" type="float" required="true" />
                             <Attribute name="CanBeUsedInZeroG" type="boolString" required="true" />
                             <Attribute name="Reusable" type="boolString" required="true" />

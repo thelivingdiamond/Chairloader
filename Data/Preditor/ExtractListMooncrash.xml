@@ -1,0 +1,73 @@
+<?xml version="1.0"?>
+<!--
+	Mooncrash extract list. Paths are relative to Whiplash/GameSDK.
+	ChairManager launches PreditorMooncrash.exe with --extract --mooncrash.
+-->
+<ExtractList>
+	<Pak path="ArkGameData.pak"/>
+	<Pak path="GameData.pak">
+		<AddPrefix>Libs/</AddPrefix>
+		<AddPrefix>Prefabs/</AddPrefix>
+
+		<IgnoreSuffix>.dds</IgnoreSuffix>
+		<IgnoreSuffix>.dds.1</IgnoreSuffix>
+		<IgnoreSuffix>.dds.2</IgnoreSuffix>
+		<IgnoreSuffix>.dds.3</IgnoreSuffix>
+		<IgnoreSuffix>.dds.4</IgnoreSuffix>
+		<IgnoreSuffix>.dds.5</IgnoreSuffix>
+		<IgnoreSuffix>.dds.6</IgnoreSuffix>
+		<IgnoreSuffix>.gfx</IgnoreSuffix>
+		<IgnoreSuffix>.swf</IgnoreSuffix>
+	</Pak>
+	<Pak path="Scripts.pak"/>
+
+	<Pak path="Levels/Campaign/Whiplash/ChallengeModeReadyRoom/level.pak" levelPak="1"/>
+	<Pak path="Levels/Campaign/Whiplash/Crater/level.pak" levelPak="1"/>
+	<Pak path="Levels/Campaign/Whiplash/CrewAnnex/level.pak" levelPak="1"/>
+	<Pak path="Levels/Campaign/Whiplash/MoonWorks/level.pak" levelPak="1"/>
+	<Pak path="Levels/Campaign/Whiplash/Satellite/level.pak" levelPak="1"/>
+	<Pak path="Levels/Campaign/Whiplash/TranstarLabs/level.pak" levelPak="1"/>
+
+	<Pak path="Precache/patch.pak" isOptional="true">
+		<AddPrefix>ark/</AddPrefix>
+		<AddPrefix>levels/</AddPrefix>
+		<AddPrefix>libs/</AddPrefix>
+		<AddPrefix>prefabs/</AddPrefix>
+		<AddPrefix>scripts/</AddPrefix>
+
+		<IgnoreSuffix>.dds</IgnoreSuffix>
+		<IgnoreSuffix>.dds.1</IgnoreSuffix>
+		<IgnoreSuffix>.dds.2</IgnoreSuffix>
+		<IgnoreSuffix>.dds.3</IgnoreSuffix>
+		<IgnoreSuffix>.dds.4</IgnoreSuffix>
+		<IgnoreSuffix>.dds.5</IgnoreSuffix>
+		<IgnoreSuffix>.dds.6</IgnoreSuffix>
+		<IgnoreSuffix>.gfx</IgnoreSuffix>
+		<IgnoreSuffix>.swf</IgnoreSuffix>
+	</Pak>
+
+	<Pak path="../Localization/English_xml.pak" root="Localization/English_xml" isOptional="true"/>
+	<Pak path="../Localization/English_xml_patch.pak" root="Localization/English_xml" isOptional="true"/>
+	<Pak path="../Localization/German_xml.pak" root="Localization/German_xml" isOptional="true"/>
+	<Pak path="../Localization/German_xml_patch.pak" root="Localization/German_xml" isOptional="true"/>
+	<Pak path="../Localization/brazilian_portuguese_xml.pak" root="Localization/brazilian_portuguese_xml" isOptional="true"/>
+	<Pak path="../Localization/brazilian_portuguese_xml_patch.pak" root="Localization/brazilian_portuguese_xml" isOptional="true"/>
+	<Pak path="../Localization/chineses_xml.pak" root="Localization/chineses_xml" isOptional="true"/>
+	<Pak path="../Localization/chineses_xml_patch.pak" root="Localization/chineses_xml" isOptional="true"/>
+	<Pak path="../Localization/chineset_xml.pak" root="Localization/chineset_xml" isOptional="true"/>
+	<Pak path="../Localization/chineset_xml_patch.pak" root="Localization/chineset_xml" isOptional="true"/>
+	<Pak path="../Localization/french_xml.pak" root="Localization/french_xml" isOptional="true"/>
+	<Pak path="../Localization/french_xml_patch.pak" root="Localization/french_xml" isOptional="true"/>
+	<Pak path="../Localization/italian_xml.pak" root="Localization/italian_xml" isOptional="true"/>
+	<Pak path="../Localization/italian_xml_patch.pak" root="Localization/italian_xml" isOptional="true"/>
+	<Pak path="../Localization/japanese_xml.pak" root="Localization/japanese_xml" isOptional="true"/>
+	<Pak path="../Localization/japanese_xml_patch.pak" root="Localization/japanese_xml" isOptional="true"/>
+	<Pak path="../Localization/latin_american_spanish_xml.pak" root="Localization/latin_american_spanish_xml" isOptional="true"/>
+	<Pak path="../Localization/latin_american_spanish_xml_patch.pak" root="Localization/latin_american_spanish_xml" isOptional="true"/>
+	<Pak path="../Localization/polish_xml.pak" root="Localization/polish_xml" isOptional="true"/>
+	<Pak path="../Localization/polish_xml_patch.pak" root="Localization/polish_xml" isOptional="true"/>
+	<Pak path="../Localization/russian_xml.pak" root="Localization/russian_xml" isOptional="true"/>
+	<Pak path="../Localization/russian_xml_patch.pak" root="Localization/russian_xml" isOptional="true"/>
+	<Pak path="../Localization/spanish_xml.pak" root="Localization/spanish_xml" isOptional="true"/>
+	<Pak path="../Localization/spanish_xml_patch.pak" root="Localization/spanish_xml" isOptional="true"/>
+</ExtractList>

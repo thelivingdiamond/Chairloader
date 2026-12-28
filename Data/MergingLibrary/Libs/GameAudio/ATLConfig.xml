@@ -56,7 +56,7 @@
                 <ChildNodes>
                     <Node name="ATLSwitch">
                         <Attributes>
-                            <Attribute name="atl_name" type="string" required="true" readOnly="true" />
+                            <Attribute name="atl_name" type="string" required="true" readOnly="true" allowEmpty="true" />
                             <Attribute name="path" type="string" />
                         </Attributes>
 

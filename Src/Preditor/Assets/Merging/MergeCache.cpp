@@ -35,6 +35,8 @@ void Assets::MergeCache::LoadXml(const fs::path& xmlPath)
         std::string path = fileNode.attribute("path").as_string();
         OutFile file;
         file.merger = fileNode.attribute("merger").as_string();
+        file.preyModTime = FileModTime(fileNode.attribute("preyModTime").as_llong());
+        file.preyFileSize = fileNode.attribute("preyFileSize").as_ullong();
 
         for (pugi::xml_node sourceFileNode : fileNode.children("SourceFile"))
         {
@@ -73,6 +75,11 @@ void Assets::MergeCache::SaveXml(const fs::path& xmlPath) const
         pugi::xml_node fileNode = filesNode.append_child("OutFile");
         fileNode.append_attribute("path").set_value(path.c_str());
         fileNode.append_attribute("merger").set_value(file.merger.c_str());
+        if (file.preyModTime != FileModTime() || file.preyFileSize != 0)
+        {
+            fileNode.append_attribute("preyModTime").set_value(file.preyModTime.count());
+            fileNode.append_attribute("preyFileSize").set_value(file.preyFileSize);
+        }
 
         for (const SourceFile& sourceFile : file.sourceFiles)
         {

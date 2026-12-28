@@ -106,6 +106,7 @@ void UpdateHandler::installUpdate() {
     // rename our executable to chairloader.old
     TryRenameToOld("ChairManager.exe");
     TryRenameToOld("Preditor.exe");
+    TryRenameToOld("PreditorMooncrash.exe");
     
     // Rename all DLLs to .old
     for (const fs::directory_entry& i : fs::directory_iterator("."))

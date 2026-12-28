@@ -18,6 +18,7 @@ public:
 private:
     ILogger* m_pLogger = nullptr;
     std::unique_ptr<GameVersion> m_pGameVersion;
+    std::unique_ptr<GameVersion> m_pMooncrashGameVersion;
 
     std::unique_ptr<WizardManager> m_pWizMgr;
     std::unique_ptr<WizardStage> m_pGamePathStage;
